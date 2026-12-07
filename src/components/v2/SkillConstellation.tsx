@@ -188,7 +188,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
       const z2 = (n.y + bob) * sinP + z1 * cosP;
       const f = FOV / (FOV + z2);
       // Pointer parallax by depth: big nodes move more, labels follow (reduced motion: none).
-      const par = reduceMotion ? 0 : (n.big ? 18 : 10) * f;
+      const par = reduceMotion ? 0 : (n.big ? 5 : 3) * f; // with the 4px cloud shift, at most ~10px
       return [n.id, { x: CX + x1 * f + a.ox * par, y: CY + y2 * f + a.oy * par * 0.75, f, z: z2 }];
     })
   );
@@ -223,7 +223,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
     <div
       ref={rootRef}
       style={{
-        transform: `translate(${a.ox * 8}px, ${a.oy * 8}px)`,
+        transform: `translate(${a.ox * 4}px, ${a.oy * 4}px)`,
         cursor: a.dragging ? "grabbing" : "grab",
         touchAction: "none",
       }}
@@ -268,22 +268,24 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
                 opacity: lit
                   ? 1
                   : clamp((depth - 0.75) * 2.2 + 0.5, MIN_EDGE_OPACITY, 0.9) *
-                    (hovered ? 0.45 : 1),
+                    (hovered ? 0.6 : 1),
                 transition: "stroke 0.35s ease",
               }}
             />
           );
         })}
 
-        {/* Edges near the cursor draw in over the faint ones */}
+        {/* Edges near the cursor brighten, whole, over the faint ones. (A dashed
+            draw-in here showed partial pieces floating mid-edge.) Every line
+            and node reads the same `projected` positions. */}
         {!intro &&
           edges.map(([p, q]) => {
             const k = Math.max(near(p), near(q));
             if (k < 0.05 || isLit(p, q)) return null;
             const pa = projected[p], pb = projected[q];
             return (
-              <line key={`n${p}-${q}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} pathLength={1}
-                strokeDasharray="1" strokeDashoffset={1 - k} style={{ stroke: ACCENT, strokeWidth: 1.3, opacity: 0.35 + 0.65 * k }} />
+              <line key={`n${p}-${q}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y}
+                style={{ stroke: ACCENT, strokeWidth: 1 + 0.4 * k, opacity: 0.2 + 0.6 * k }} />
             );
           })}
         {/* Nodes, far first */}
@@ -297,7 +299,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
           // Depth fade with a floor — far nodes soften, never vanish
           const depthOpacity = clamp((p.f - 0.78) * 2.4 + 0.55, MIN_OPACITY, 1);
           const k = near(node.id);
-          const nodeOpacity = dimmed ? MIN_OPACITY * 0.8 : Math.max(depthOpacity, k);
+          const nodeOpacity = dimmed ? Math.max(0.6 * depthOpacity, MIN_OPACITY) : Math.max(depthOpacity, k);
           return (
             <g
               key={node.id}
