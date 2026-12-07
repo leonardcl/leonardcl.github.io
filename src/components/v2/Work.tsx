@@ -1,15 +1,17 @@
 import { projects } from "../../data/projects";
 import SectionHeader from "./SectionHeader";
+import { IconSpark } from "./Icons";
 import Reveal from "./Reveal";
 
 const Work = () => (
   <section id="work" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
-    <SectionHeader title="Selected work" />
+    <SectionHeader eyebrow="what have i created?" title="Selected" italicTitle="Work" icon={<IconSpark />} />
 
-    <div>
+    <div className="border-t border-line">
       {projects.map((p, i) => (
         <Reveal key={p.title} delay={Math.min(i * 60, 240)}>
           <a
+            id={`work-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
             href={p.link}
             target="_blank"
             rel="noopener noreferrer"

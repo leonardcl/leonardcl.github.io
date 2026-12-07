@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { demos, Demo } from "../../data/playground";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
+import { IconFlask } from "./Icons";
 import { useStopOnReducedMotion } from "./useFrameWhileVisible";
 
 /** A recorded loop that plays only while on screen and while previews are on. */
@@ -126,7 +127,7 @@ const Playground = () => {
 
   return (
     <section id="playground" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
-      <SectionHeader title="Playground" />
+      <SectionHeader eyebrow="what can you try?" title="" italicTitle="Playground" icon={<IconFlask />} />
 
       <Reveal>
         <div className="mb-8 sm:mb-10 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">

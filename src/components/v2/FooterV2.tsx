@@ -68,7 +68,7 @@ const FooterV2 = () => (
         </div>
 
         <div className="flex flex-col">
-          <span className="mb-1 font-mono text-[11px] text-inkmuted">
+          <span className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] font-medium text-ink">
             elsewhere
           </span>
           <a
@@ -96,7 +96,7 @@ const FooterV2 = () => (
         </div>
 
         <div className="flex flex-col">
-          <span className="mb-1 font-mono text-[11px] text-inkmuted">
+          <span className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] font-medium text-ink">
             playground
           </span>
           <Link

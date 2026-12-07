@@ -555,13 +555,14 @@ export default function GradientDescentTool() {
         {/* Header — matches the site's section language */}
         <div className="mb-10">
           <div className="flex items-center gap-3">
-            <span className="font-mono text-xs text-inkmuted">
+            <span className="h-1.5 w-1.5 rotate-45 bg-blush" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-inkmuted">
               playground · interactive optimization
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
           <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
-            Gradient Descent
+            Gradient <em className="font-light text-blush">Descent</em>
           </h1>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Watch an optimizer find its way downhill. Function:{" "}

@@ -361,16 +361,18 @@ const Blessed: React.FC = () => {
 
         <div className="relative max-w-3xl mx-auto px-6 sm:px-10 pt-36 pb-24 text-center">
           <div className="flex items-center justify-center gap-3 rise-blur" style={{ animationDelay: "100ms" }}>
-            <span className="font-mono text-xs text-inkmuted">
+            <span className="h-1.5 w-1.5 rotate-45 bg-blush" />
+            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-inkmuted">
               a verse to bless your day
             </span>
+            <span className="h-1.5 w-1.5 rotate-45 bg-blush" />
           </div>
 
           <h1
             className="mt-4 font-display text-5xl sm:text-7xl text-ink font-medium rise-blur"
             style={{ animationDelay: "200ms" }}
           >
-            Blessed
+            Bles<em className="font-light text-blush">sed</em>
           </h1>
 
           {verse && (

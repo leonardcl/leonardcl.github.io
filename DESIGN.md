@@ -275,8 +275,8 @@ components:
     padding: 96px 40px
   footer-column-label:
     backgroundColor: "{colors.neutral}"
-    textColor: "{colors.ink-muted}"
-    typography: "{typography.label-micro}"
+    textColor: "{colors.ink}"
+    typography: "{typography.label-eyebrow}"
   text-selection:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-ink}"
@@ -308,7 +308,7 @@ Colour is restrained. One ultramarine (`{colors.primary}`, Tailwind `accent`, #3
 
 **Key characteristics**
 - Warm bone canvas with grain, never pure white.
-- Serif display at weight 500. The one light (300) italic word is the middle of the name in the hero.
+- Serif display at weight 500, with a light (300) italic word in blush for contrast inside the same heading.
 - Mono lowercase for every control and every piece of metadata.
 - Square corners everywhere; the only round shapes are dots, the blog tag pill and inline code.
 - Hairline borders (`{colors.hairline}`) and whitespace do the structuring; there are no filled cards on the home page.
@@ -377,7 +377,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 
 ### Principles
 - Serif for names and titles, sans for reading, mono for anything a reader scans or clicks. Do not swap these roles.
-- Headings carry no emphasised word. The italic middle name in the hero is the only one.
+- Emphasis inside a heading is a light italic word in blush, not bold.
 - Mono labels are lowercase in running UI ("email me", "contact", "menu") and uppercase only when tracked wide as an eyebrow or kicker.
 - On touch screens every `input`, `select` and `textarea` is forced to 16px so iOS does not zoom on focus.
 
@@ -386,7 +386,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 - **Container:** `max-w-site` = 72rem (1152px), centred, with 24px side padding (`px-6`) that grows to 40px from 640px (`sm:px-10`). The blog article column is narrower, `max-w-3xl` (48rem).
 - **Section rhythm:** 64px top and bottom (`py-16`), 96px from `sm` (`py-24`). Section headers sit 40px above their content, 56px from `sm`.
 - **Nav:** fixed, 56px tall (`h-14`); `scroll-padding-top: 80px` keeps anchored headings clear of it. The hero adds 96px top padding (`pt-24`) for the same reason; the blog index adds 144px (`pt-36`).
-- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead left, the bio and the tools paragraph right; no cards or icons); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
+- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead and the bio left; the four domain cards right, 2-up from `sm`); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
 - **Rows, not cards:** Work, Experience and Publications are lists separated by hairlines. Work rows are 32px tall padding top and bottom, 40px from `md`; publication rows 28px.
 - **Spacing scale:** Tailwind's default 4px scale. The values that recur are 24, 32, 40, 56, 64 and 96px; the YAML `spacing` block records those.
 
@@ -436,8 +436,11 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 ### Hero
 **`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
+### About domain cards
+Four cards (Software Development, Artificial Intelligence, Robot Development, Electrical Engineering), no box: a 32px line icon in ultramarine or blush (alternating) that bobs with `iconBob` (4.5s), a Fraunces title, then a note in `body-sm` behind a 1px left hairline, and a mono 12px "see" line whose proof links jump to the place on this page that proves the note (a Selected work row by its `#work-<slug>` id, the Playground, Publications or Experience). Proof links are ultramarine with a faint underline that turns solid. Mouse hover or keyboard focus inside a card lifts it 4px, speeds the bob to 1.5s, colours the title and hairline in the card's tone and makes the underlines solid; reduced motion stops the bob and the lift. Every proof must name a fact already on the page.
+
 ### Section header
-**`section-title`**: one plain Fraunces 500 title in sentence case ("Selected work", "Playground", "Experience"), 36px, 60px from `sm`, over a 1px hairline 16px below it (24px from `sm`), revealed by sliding up out of an `overflow: hidden` mask. No eyebrow, diamond, icon or italic word: the light italic is kept for the name in the hero. The demo pages open the same way, with their lowercase mono label ("playground · partial observability") above the title.
+**`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
 
 ### Lists
 **`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale 16:10 picture with its `fig.` caption from `md` (above the text on phones). Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
@@ -457,7 +460,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 **`article-body`**: 48rem column, Inter 17px with 1.85 line height. **`article-link`**: ultramarine, 1px underline offset 3px, blush on hover. **`article-code`**: `{colors.code-surface}` with 3px corners; `pre` blocks add a hairline border and scroll horizontally. Images are capped at 32em and 90% width with a hairline border. Syntax colours come from highlight.js `a11y-light`; maths from KaTeX.
 
 ### Footer
-**`footer`**: hairline top border, 96px vertical padding from `sm`. A plain Fraunces "Contact" title, the email as a `.u-link`, one Inter line on mentoring and ProjekinAja Studio, then three columns: wordmark, "elsewhere" links, "playground" links (`footer-column-label` headings in 11px lowercase mono). External links end in ↗; internal links carry no arrow. Last line: copyright in 11px mono and the motto glyphs "悟 · 修 · 成" in Fraunces with blush dots.
+**`footer`**: hairline top border, 96px vertical padding from `sm`. A plain Fraunces "Contact" title, the email as a `.u-link`, one Inter line on mentoring and ProjekinAja Studio, then three columns: wordmark, "elsewhere" links, "playground" links (`footer-column-label` headings: 11px uppercase mono tracked 0.3em like the section eyebrows, medium weight in ink, 12px above their links). External links end in ↗; internal links carry no arrow. Last line: copyright in 11px mono and the motto glyphs "悟 · 修 · 成" in Fraunces with blush dots.
 
 ### Small system details
 **`focus-ring`**: every focusable element shows a 2px ultramarine outline 3px outside it on keyboard focus (`:focus-visible` in `index.css`); `.u-link` also takes its hover underline and colour on focus. **`text-selection`**: ultramarine background, bone text. **`scrollbar-thumb`**: 8px WebKit scrollbar, hairline-strong thumb with 4px corners, ultramarine on hover; Firefox uses `scrollbar-width: thin` with the same colours. **`divider`**: 1px hairline.
@@ -530,7 +533,7 @@ Easter eggs share the system: five quick clicks on the wordmark (or the Konami c
 ## Iteration Guide
 
 1. Start from the Tailwind theme names (`bone`, `ink`, `inkmuted`, `line`, `accent`, `blush`) in code; the YAML names here are their spec-friendly aliases.
-2. New section: wrap it in `max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24`, open with `SectionHeader` (a plain title) and wrap its blocks in `Reveal`.
+2. New section: wrap it in `max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24`, open with `SectionHeader` (eyebrow question, title, italic word, icon) and wrap its blocks in `Reveal`.
 3. New list: hairline-separated rows with a mono number or date, a Fraunces title and Inter body.
 4. New animation: decide whether it must run at all, gate hover to mouse, use the shared easing, register it under the reduced-motion rule, and use `useFrameWhileVisible` for anything per-frame.
 5. Check contrast with a script before using a colour for small text.
