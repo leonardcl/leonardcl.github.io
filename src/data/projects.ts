@@ -18,6 +18,31 @@ export type Project = {
 // Curated order, strongest work first. Every picture is a real artifact of
 // the project: a figure from its paper or report, a screenshot or a photo.
 export const projects: Project[] = [
+  // His two companies' products come first: they are his current work.
+  // Their pictures sit in public/work/ (LUMINA: the arm render on
+  // luminaworks.id/robot-booth/; Batara: a frame of his Magician demo film).
+  {
+    title: "LUMINA",
+    description:
+      "The LUMINA Robot Booth is a camera on a robot arm that moves around your guests: slow-motion film and multi-angle photos for weddings and events in Surabaya. There is also a photo card booth. Guests get their photos and short clips on their phones by QR code, with no app, and AI photo styles are optional. I built it through my studio, ProjekinAja.",
+    link: "https://luminaworks.id",
+    image: "/work/lumina-robot-arm.webp",
+    alt: "A render of the LUMINA Robot Booth's arm: a white arm with gold joints holding its phone camera above a round stage.",
+    figure: "the robot arm, a render from luminaworks.id",
+    tags: ["robot arm", "event booth", "QR delivery"],
+    year: "2026",
+  },
+  {
+    title: "Batara",
+    description:
+      "A block-coding platform where learners go from blocks to AI, robotics and hardware. The editor is built on Scratch, and the same blocks drive a Dobot Magician robot arm on screen or the real one. Made by ProjekinAja, PT Surya Sarana Dinamika (SSD) and Petra.",
+    link: "https://batara.projects.petra.ac.id",
+    image: "/work/batara-editor-magician.webp",
+    alt: "The Batara editor: a stack of blocks that move the Magician arm, and beside it the stage panel with the arm in 3D.",
+    figure: "the editor and the 3D arm, from my demo film",
+    tags: ["block coding", "Scratch", "robotics"],
+    year: "2026",
+  },
   {
     title: "SKYRAG",
     description:
