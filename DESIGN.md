@@ -337,7 +337,7 @@ The Tailwind theme (`tailwind.config.js`, `theme.extend.colors`) defines seven c
 - **Graph Line** (`{colors.graph-line}`, #D9D7CD): was the edge colour of the hero skill constellation, which is gone; unused now (see Known Gaps).
 
 ### Decorative tints
-These live in component code, not in the theme, and are listed so nobody re-invents them: blobs are `accent/10` and `blush/10` radial pools; the work-row hover wash is ultramarine at 4%; the footer globe uses ultramarine gradients at 14% to 0% and a pale periwinkle `#A9ADF4` for its orbit points.
+These live in component code, not in the theme, and are listed so nobody re-invents them: blobs are `accent/10` and `blush/10` radial pools; the work-row hover wash is ultramarine at 4%; nothing else on the home page is tinted.
 
 ## Typography
 
@@ -356,7 +356,7 @@ Fallbacks are Tailwind's default serif, sans and mono stacks.
 |---|---|---|---|---|---|---|
 | `{typography.display-hero}` | Fraunces | `clamp(2.75rem, 7.2vw, 6rem)`, so 44px to 96px | 500; middle line italic 300 | 0.95 | -0.025em | Hero name, three stacked lines |
 | `{typography.display-page}` | Fraunces | 48px, 72px from `sm` | 500; second line italic 300 blush | 1.02 | 0 | Blog index title |
-| `{typography.headline-section}` | Fraunces | 36px, 60px from `sm` | 500; italic word 300 blush | 1.25 | 0 | Section titles, footer "Let's build something." |
+| `{typography.headline-section}` | Fraunces | 36px, 60px from `sm` | 500 | 1.25 | 0 | Section titles, footer "Contact" |
 | `{typography.headline-row}` | Fraunces | 24px, 30px from `sm` | 500 | 36px | 0 | Work row titles |
 | `{typography.title}` | Fraunces | 20px, 24px from `sm` | 500 | 32px | 0 | Timeline titles, publication titles (18px to 20px) |
 | `{typography.lead-serif}` | Fraunces | 20px, 24px from `sm` | 300 | 1.625 | 0 | About lead |
@@ -369,7 +369,7 @@ Fallbacks are Tailwind's default serif, sans and mono stacks.
 | `{typography.label-kicker}` | JetBrains Mono | 12px, 14px from `sm` | 400 | 20px | 0, lowercase | Hero kicker, ultramarine |
 | `{typography.label-md}` | JetBrains Mono | 12px | 400 | 16px | 0 to 0.025em | Nav links, dates, tags, row numbers, footer links |
 | `{typography.label-eyebrow}` | JetBrains Mono | 11px | 400 | 16px | 0.3em, uppercase | Section eyebrows, blog tag (0.2em) |
-| `{typography.label-micro}` | JetBrains Mono | 10px | 400 | 16px | 0.2em, uppercase | Footer column labels, reward-signal caption |
+| `{typography.label-micro}` | JetBrains Mono | 10px | 400 | 16px | 0.2em, uppercase | Reward-signal caption |
 | `{typography.code}` | JetBrains Mono | 0.9em | 400 | inherit | 0 | Inline code in articles |
 
 Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em / 1.1, h2 1.75em / 1.2, h3 1.35em. Bold inside articles is weight 600 in ultramarine; blockquotes are italic ink-muted with a 2px blush left rule.
@@ -385,7 +385,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 - **Container:** `max-w-site` = 72rem (1152px), centred, with 24px side padding (`px-6`) that grows to 40px from 640px (`sm:px-10`). The blog article column is narrower, `max-w-3xl` (48rem).
 - **Section rhythm:** 64px top and bottom (`py-16`), 96px from `sm` (`py-24`). Section headers sit 40px above their content, 56px from `sm`.
 - **Nav:** fixed, 56px tall (`h-14`); `scroll-padding-top: 80px` keeps anchored headings clear of it. The hero adds 96px top padding (`pt-24`) for the same reason; the blog index adds 144px (`pt-36`).
-- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead left, the bio and the tools paragraph right; no cards or icons); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer heading `7fr / 5fr` from `lg`; footer link columns 3-up from `sm`.
+- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead left, the bio and the tools paragraph right; no cards or icons); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
 - **Rows, not cards:** Work, Experience and Publications are lists separated by hairlines. Work rows are 32px tall padding top and bottom, 40px from `md`; publication rows 28px.
 - **Spacing scale:** Tailwind's default 4px scale. The values that recur are 24, 32, 40, 56, 64 and 96px; the YAML `spacing` block records those.
 
@@ -412,7 +412,7 @@ The hero has no background decoration: no dot grid, spotlight or colour pools.
 | `{rounded.sm}` | 4px | Scrollbar thumb; a few controls inside playground pages |
 | `{rounded.full}` | 9999px | Timeline dots, the blog tag pill, sliders and markers in playground pages |
 
-Other recurring shapes: the **diamond**, a 6px square rotated 45 degrees in blush, marks every section eyebrow and the blog article header (a 10px version pulses on the route loader); the **↗ arrow** marks external links; line icons are 24×24, stroke 1.6, round caps and joins, `currentColor` (`Icons.tsx`), and bob gently on a 4.5s loop beside section titles.
+Other recurring shapes: the **diamond**, a 6px square rotated 45 degrees in blush, marks every section eyebrow and the blog article header (a 10px version pulses on the route loader); the **↗ arrow** marks external links; line icons are 24×24, stroke 1.6, round caps and joins, `currentColor` (`Icons.tsx`); section titles no longer carry one.
 
 Project pictures are real artifacts of each project (a paper or report figure printed onto the bone paper with a multiply blend, a screenshot, a photo), exported at 16:10 (960×600 WebP in `src/assets/work/`) and shown uncropped at 16:10, in greyscale on desktop and turning to colour with a 1.04 scale on hover. Each carries a mono `fig. 01 · <source>` caption, as the Playground tiles do. Never an AI-generated picture.
 
@@ -456,7 +456,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 **`article-body`**: 48rem column, Inter 17px with 1.85 line height. **`article-link`**: ultramarine, 1px underline offset 3px, blush on hover. **`article-code`**: `{colors.code-surface}` with 3px corners; `pre` blocks add a hairline border and scroll horizontally. Images are capped at 32em and 90% width with a hairline border. Syntax colours come from highlight.js `a11y-light`; maths from KaTeX.
 
 ### Footer
-**`footer`**: hairline top border, 96px vertical padding from `sm`. A mono uppercase "shall we talk?" eyebrow in ultramarine, the Fraunces headline with a blush italic word, the animated hand-and-globe illustration, the email as a `.u-link`, then three columns: wordmark, "elsewhere" links, "playground" links (`footer-column-label` headings in 10px mono). Last line: copyright in 11px mono and the motto glyphs "悟 · 修 · 成" in Fraunces with blush dots.
+**`footer`**: hairline top border, 96px vertical padding from `sm`. A plain Fraunces "Contact" title, the email as a `.u-link`, one Inter line on mentoring and ProjekinAja Studio, then three columns: wordmark, "elsewhere" links, "playground" links (`footer-column-label` headings in 11px lowercase mono). External links end in ↗; internal links carry no arrow. Last line: copyright in 11px mono and the motto glyphs "悟 · 修 · 成" in Fraunces with blush dots.
 
 ### Small system details
 **`text-selection`**: ultramarine background, bone text. **`scrollbar-thumb`**: 8px WebKit scrollbar, hairline-strong thumb with 4px corners, ultramarine on hover; Firefox uses `scrollbar-width: thin` with the same colours. **`divider`**: 1px hairline.
@@ -489,7 +489,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 | base | under 640px | 24px gutters; 64px section padding; hero kicker breaks onto two lines; work thumbnail full width above the text; demo recording under the hero text, skills as a static mono line; one-column everything |
 | `sm` | 640px | 40px gutters; 96px section padding; larger titles; publications get the 150px year column; footer links 3-up |
 | `md` | 768px | Desktop nav replaces the menu toggle; work rows switch to text plus 260px greyscale thumbnail |
-| `lg` | 1024px | Hero splits 6/6 with the demo recording on the right; About splits 5/7; footer heading and globe side by side |
+| `lg` | 1024px | Hero splits 6/6 with the demo recording on the right; About splits 5/7; footer link columns stay 3-up |
 
 Touch handling (`index.css`): no tap highlight, `touch-action: manipulation` on links and controls (no double-tap delay), no font inflation, 16px form fields on coarse pointers, range sliders padded to a 27px touch height while the drawn track stays 3px.
 
@@ -502,7 +502,7 @@ Easing is almost always `cubic-bezier(0.22, 1, 0.36, 1)` (a soft ease-out). Spri
 - **Title mask**: section titles slide up 110% inside an `overflow: hidden` mask, 1s.
 - **Timeline**: line scales from the top over 1.6s; dots pop in at 0.2s.
 - **Hover** (mouse only): 150ms for buttons, 300ms for title colour and shifts, 0.5s for the link underline sweep, 0.7s for thumbnail colour and scale.
-- **Ambient loops**: blobs 18s, section icons 4.5s, footer globe float and levitation ring 4.5s, hand wave 4.2s. No home-page animation runs a frame loop any more; the demo recordings are `<video>` elements that play only while 25% on screen.
+- **Ambient loops**: blobs 18s (blog index and 404 only), and the muted demo recordings, which play only while on screen and stop with their pause buttons. No home-page animation runs a frame loop any more; the demo recordings are `<video>` elements that play only while 25% on screen.
 - **Phone menu**: rows drop 6px in 220ms with a 30ms stagger; closing is instant.
 - **Scrolling**: `scroll-behavior: smooth` on `html`; hash links scroll into view after an 80ms delay on route change.
 - **Reduced motion**: under `prefers-reduced-motion: reduce` every animation and transition is cut to 0.01ms and one iteration, smooth scroll is off and `.reveal` content is shown resolved; the JS loops read `prefersReducedMotion()` once per mount.
@@ -520,7 +520,7 @@ motion:
   duration-title-mask: 1000ms
   duration-timeline: 1600ms
   stagger-list: 60-100ms per item, capped at 240-320ms
-  ambient-loops: blob 18s, icon bob 4.5s, globe float 4.5s, hand wave 4.2s
+  ambient-loops: blob 18s (blog index, 404); demo videos only while 25% on screen
   reduced-motion: all animations and transitions 0.01ms, one iteration; smooth scroll off; reveals resolved; JS loops check prefersReducedMotion()
 ```
 

@@ -1,40 +1,15 @@
 import { Link } from "react-router-dom";
 import { site } from "../../data/site";
 import Reveal from "./Reveal";
-import { IconPlane } from "./Icons";
-import HandGlobe from "./HandGlobe";
 
 const FooterV2 = () => (
-  <footer id="contact" className="relative border-t border-line mt-12 overflow-hidden">
-    {/* Quiet ambient color in the corner */}
-    <div className="blob w-[360px] h-[360px] -bottom-40 -right-24 text-accent/10" />
-
+  <footer id="contact" className="border-t border-line mt-12">
     <div className="relative max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
       <Reveal>
-        <div className="footer-cta grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-10 items-center">
-          <div>
-            <div className="flex items-center gap-3">
-              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">
-                shall we talk?
-              </p>
-              <span className="section-icon text-ink w-6 h-6">
-                <IconPlane />
-              </span>
-            </div>
-            <h2 className="mt-6 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
-              Let's build
-              <br />
-              <span className="italic font-light text-blush">something.</span>
-            </h2>
-          </div>
-          {/* On a phone the globe sits under the heading, a little smaller. */}
-          <div className="mx-auto w-full max-w-[300px] lg:max-w-none">
-            <HandGlobe />
-          </div>
-        </div>
+        <h2 className="font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">Contact</h2>
         <a
           href={`mailto:${site.email}`}
-          className="mt-8 inline-block u-link font-mono text-sm sm:text-base text-ink"
+          className="mt-6 inline-block u-link font-mono text-sm sm:text-base text-ink"
         >
           {site.email}
         </a>
@@ -70,7 +45,7 @@ const FooterV2 = () => (
         </div>
 
         <div className="flex flex-col">
-          <span className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-inkmuted">
+          <span className="mb-1 font-mono text-[11px] text-inkmuted">
             elsewhere
           </span>
           <a
@@ -93,67 +68,67 @@ const FooterV2 = () => (
             to="/blog"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            blog →
+            blog
           </Link>
         </div>
 
         <div className="flex flex-col">
-          <span className="mb-1 font-mono text-[10px] uppercase tracking-[0.2em] text-inkmuted">
+          <span className="mb-1 font-mono text-[11px] text-inkmuted">
             playground
           </span>
           <Link
             to="/play-the-air"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            play the air →
+            play the air
           </Link>
           <Link
             to="/fog-of-war"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            breaking the fog →
+            breaking the fog
           </Link>
           <Link
             to="/tictactoe-rl"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            teach it to play →
+            teach it to play
           </Link>
           <Link
             to="/rag-pipeline"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            rag pipeline →
+            rag pipeline
           </Link>
           <Link
             to="/gradient-descent"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            gradient descent tool →
+            gradient descent tool
           </Link>
           <Link
             to="/boids"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            boids swarm →
+            boids swarm
           </Link>
           <Link
             to="/pixel-cam"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            pixel camera →
+            pixel camera
           </Link>
           <Link
             to="/blessed"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
-            daily verse →
+            daily verse
           </Link>
         </div>
       </div>
 
       <div className="mt-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-        <p className="font-mono text-[11px] text-inkmuted">
+        <p className="font-mono text-[11px] text-inkmuted" suppressHydrationWarning>
           © {new Date().getFullYear()} {site.name}
         </p>
         <p

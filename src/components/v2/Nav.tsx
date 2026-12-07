@@ -151,7 +151,7 @@ const Nav = () => {
             className="menu-in font-mono text-sm text-accent py-3.5"
             style={{ animationDelay: `${links.length * 30}ms` }}
           >
-            contact →
+            contact
           </a>
         </div>
       )}

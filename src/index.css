@@ -174,22 +174,6 @@ body::after {
     opacity: 0;
 }
 
-/* ── Soul: section icons — gentle bob ── */
-@keyframes iconBob {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-4px) rotate(-4deg); }
-}
-.section-icon svg {
-    width: 100%;
-    height: 100%;
-    animation: iconBob 4.5s ease-in-out infinite;
-}
-@media (hover: hover) and (pointer: fine) {
-    .section-icon:hover svg {
-        animation-duration: 1.5s;
-    }
-}
-
 /* ── Soul: tic-tac-toe — marks that draw themselves ── */
 @keyframes markDraw {
     from { stroke-dashoffset: 1; }
@@ -241,25 +225,12 @@ body::after {
     animation: trainScan 1s linear infinite;
 }
 
-/* ── Soul: realistic hand + pixel-dissolve effect (footer) ── */
-.hand-emoji {
-    font-size: 180px;
-    /* duotone into the site palette: deep ink-ultramarine, print-illustration feel.
-       Slightly lifted brightness + soft contrast so it sits on the bone paper
-       like the section icons do — graphic, not photographic. */
-    filter: grayscale(1) sepia(1) hue-rotate(205deg) saturate(1.9) brightness(0.78) contrast(1.08) opacity(0.92);
-}
+/* ── Soul: the reward signal (RL easter egg) ── */
 @keyframes pixelRise {
     0% { opacity: 0; transform: translateY(6px); }
     18% { opacity: 1; }
     100% { opacity: 0; transform: translateY(-92px); }
 }
-.pixel-rise {
-    animation: pixelRise 5.5s ease-out infinite;
-    opacity: 0;
-}
-
-/* ── Soul: the reward signal (RL easter egg) ── */
 @keyframes rewardTravel {
     0%   { left: -4%;  transform: translateY(-50%); }
     44%  { left: 44%;  transform: translateY(-50%); }
@@ -292,97 +263,6 @@ body::after {
 .reward-message {
     opacity: 0;
     animation: rewardMessage 2.6s ease-out forwards;
-}
-
-/* cyber glitch: two tinted copies flash in as horizontal slices, offset sideways */
-@keyframes glitchA {
-    0%, 86%, 100% { opacity: 0; transform: scaleX(-1) translate(0, 0); clip-path: inset(0 0 100% 0); }
-    87% { opacity: 0.65; transform: scaleX(-1) translate(5px, -2px); clip-path: inset(10% 0 58% 0); }
-    89% { opacity: 0.65; transform: scaleX(-1) translate(-4px, 1px); clip-path: inset(48% 0 30% 0); }
-    91% { opacity: 0; clip-path: inset(0 0 100% 0); }
-}
-@keyframes glitchB {
-    0%, 87%, 100% { opacity: 0; transform: scaleX(-1) translate(0, 0); clip-path: inset(100% 0 0 0); }
-    88% { opacity: 0.55; transform: scaleX(-1) translate(-6px, 2px); clip-path: inset(64% 0 12% 0); }
-    90% { opacity: 0.55; transform: scaleX(-1) translate(4px, -1px); clip-path: inset(22% 0 60% 0); }
-    92% { opacity: 0; clip-path: inset(100% 0 0 0); }
-}
-.hand-glitch-a {
-    animation: glitchA 5.2s steps(1, end) infinite;
-    /* blush-tinted copy */
-    filter: grayscale(1) sepia(1) hue-rotate(320deg) saturate(3) brightness(0.85) contrast(1.1);
-    opacity: 0;
-}
-.hand-glitch-b {
-    animation: glitchB 5.2s steps(1, end) infinite;
-    animation-delay: -2.6s;
-    /* electric-blue copy */
-    filter: grayscale(1) sepia(1) hue-rotate(200deg) saturate(4) brightness(0.9) contrast(1.15);
-    opacity: 0;
-}
-
-/* the hand waves gently from the wrist */
-@keyframes handWave {
-    0%, 100% { transform: translateX(-54%) rotate(-3deg); }
-    50% { transform: translateX(-54%) rotate(3.5deg); }
-}
-.hand-wave {
-    transform-origin: 62% 96%;
-    animation: handWave 4.2s ease-in-out infinite;
-}
-
-/* binary bits shimmering on the hand's surface */
-@keyframes bitFlicker {
-    0%, 100% { opacity: 0.1; }
-    50% { opacity: 0.85; }
-}
-.hand-bit {
-    line-height: 1;
-    animation: bitFlicker 3.6s ease-in-out infinite;
-}
-
-/* mid-flight morph: the square dissolves, a digit takes its place */
-@keyframes morphHide {
-    0%, 46% { opacity: 1; }
-    54%, 100% { opacity: 0; }
-}
-@keyframes morphShow {
-    0%, 46% { opacity: 0; }
-    54%, 100% { opacity: 1; }
-}
-.morph-square {
-    animation: morphHide 5.5s ease-out infinite;
-    animation-delay: inherit;
-}
-.morph-digit {
-    animation: morphShow 5.5s ease-out infinite;
-    animation-delay: inherit;
-    line-height: 1;
-}
-
-/* ── Soul: hand & globe (footer) ── */
-@keyframes globeFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-12px); }
-}
-.globe-float {
-    animation: globeFloat 4.5s ease-in-out infinite;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-}
-@keyframes levRing {
-    0%, 100% { transform: scaleX(0.85); opacity: 0.25; }
-    50% { transform: scaleX(1.1); opacity: 0.7; }
-}
-.lev-ring {
-    transform-origin: center;
-    transform-box: fill-box;
-    animation: levRing 4.5s ease-in-out infinite;
-}
-/* Hovering the footer CTA lifts the globe higher */
-@media (hover: hover) and (pointer: fine) {
-    .footer-cta:hover .globe-float {
-        transform: translateY(-18px);
-    }
 }
 
 /* ── Soul: blog page ── */
