@@ -1,9 +1,10 @@
-// Proves the footer's levitation stays on one axis while the pointer moves:
+// Proves the footer's embers rise on the globe's axis while the pointer moves:
 // at 4 cursor points over the footer (springs settled, sampled 6 times as the
-// hand sways and the ring breathes) the ring's centre x must be within 2 px of
-// the globe's centre x, and no dot of the thumb may come within 2 px of the
-// ring. Optional screenshots (1440 at each point, 390) and a recording go to
-// the folder given as the first argument. Run after `npm run build`:
+// hand sways) the ember origin's x must be within 2 px of the globe's centre x.
+// The embers are born symmetrically about the centre of their canvas
+// (.ember-layer), so its centre is the origin. Optional screenshots (1440 at
+// each point, 390) and a recording go to the folder given as the first
+// argument. Run after `npm run build`:
 //   node scripts/check-ring-alignment.mjs [out-dir]
 import { spawn } from "node:child_process";
 import { chromium } from "playwright-core";
@@ -20,22 +21,8 @@ for (let i = 0; i < 60; i++) {
 const POINTS = [[0.05, 0.08], [0.95, 0.1], [0.95, 0.6], [0.08, 0.6]];
 
 const measure = () => {
-  const centre = (r) => [r.left + r.width / 2, r.top + r.height / 2];
-  const [gx] = centre(document.querySelector(".hand-globe canvas").getBoundingClientRect());
-  // The front half of the ring: its box runs from the ring's centre line down.
-  const f = document.querySelector(".hand-globe .lev-ring-front").getBoundingClientRect();
-  const ring = { x: f.left + f.width / 2, y: f.top, rx: f.width / 2, ry: f.height };
-  // The thumb: hand dots above the knuckles and right of the cup (hand-local units).
-  const thumb = [...document.querySelectorAll(".hand-globe .hand-sway > circle")]
-    .filter((c) => +c.getAttribute("cx") > 138 && +c.getAttribute("cy") < 190)
-    .map((c) => centre(c.getBoundingClientRect()));
-  let gap = Infinity;
-  for (let k = 0; k < 720; k++) {
-    const a = (k / 720) * Math.PI * 2;
-    const ex = ring.x + ring.rx * Math.cos(a), ey = ring.y + ring.ry * Math.sin(a);
-    for (const [x, y] of thumb) gap = Math.min(gap, Math.hypot(x - ex, y - ey));
-  }
-  return { gx, rx: ring.x, dx: Math.abs(gx - ring.x), gap, thumbDots: thumb.length };
+  const cx = (sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.left + r.width / 2; };
+  return { dx: Math.abs(cx(".hand-globe .globe-canvas") - cx(".hand-globe .ember-layer")) };
 };
 
 const browser = await chromium.launch();
@@ -66,20 +53,19 @@ try {
     const x = box.x + box.width * fx, y = vis.top + (vis.bottom - vis.top) * fy;
     await page.mouse.move(x, y, { steps: 30 });
     await page.waitForTimeout(1200); // springs settle
-    let worst = { dx: 0, gap: Infinity };
+    let dx = 0;
     for (let k = 0; k < 6; k++) {
-      const r = await page.evaluate(measure);
-      worst = { dx: Math.max(worst.dx, r.dx), gap: Math.min(worst.gap, r.gap), dots: r.thumbDots };
+      dx = Math.max(dx, (await page.evaluate(measure)).dx);
       await page.waitForTimeout(350); // the hand sways over 4.2 s
     }
-    const ok = worst.dx <= 2 && worst.gap >= 2 && worst.dots > 20;
+    const ok = dx <= 2;
     if (!ok) failed++;
-    console.log(`${ok ? "PASS" : "FAIL"} point ${i + 1} (${fx}, ${fy}): globe vs ring centre x off by ${worst.dx.toFixed(2)} px; thumb ${worst.gap.toFixed(1)} px from the ring (${worst.dots} thumb dots)`);
+    console.log(`${ok ? "PASS" : "FAIL"} point ${i + 1} (${fx}, ${fy}): ember origin x off the globe centre by ${dx.toFixed(2)} px`);
     if (out) await page.locator(".hand-globe").screenshot({ path: `${out}/footer-1440-point-${i + 1}.png` });
   }
   // Drag the globe for the recording (it must not follow the link).
   if (out) {
-    const g = await page.locator(".hand-globe canvas").boundingBox();
+    const g = await page.locator(".hand-globe .globe-canvas").boundingBox();
     await page.mouse.move(g.x + g.width * 0.3, g.y + g.height / 2, { steps: 10 });
     await page.mouse.down();
     await page.mouse.move(g.x + g.width * 0.8, g.y + g.height / 2, { steps: 12 });
@@ -99,9 +85,9 @@ try {
     await phone.evaluate(() => document.querySelector(".hand-globe").scrollIntoView({ block: "center", behavior: "instant" }));
     await phone.waitForTimeout(2500);
     const r = await phone.evaluate(measure);
-    const ok = r.dx <= 2 && r.gap >= 2;
+    const ok = r.dx <= 2;
     if (!ok) failed++;
-    console.log(`${ok ? "PASS" : "FAIL"} 390 phone: centre x off by ${r.dx.toFixed(2)} px; thumb ${r.gap.toFixed(1)} px from the ring`);
+    console.log(`${ok ? "PASS" : "FAIL"} 390 phone: ember origin x off the globe centre by ${r.dx.toFixed(2)} px`);
     await phone.locator(".hand-globe").screenshot({ path: `${out}/footer-390.png` });
     await phone.close();
   }
@@ -109,5 +95,5 @@ try {
   await browser.close();
   srv.kill();
 }
-console.log(failed ? `${failed} check(s) failed` : "the ring stays centred under the globe and clear of the thumb");
+console.log(failed ? `${failed} check(s) failed` : "the embers rise from under the globe's centre");
 process.exit(failed ? 1 : 0);

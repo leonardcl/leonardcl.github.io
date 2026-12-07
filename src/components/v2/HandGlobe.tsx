@@ -21,24 +21,20 @@ const INK = "#191918";
 const ACCENT = "#3538CD";
 const BLUSH = "#D6336C";
 const PAPER = "#F7F6F2";
+const AMBER = "#E07000"; // embers only: a warm amber that still reads on paper
 
 const R = 56; // globe radius
 
 // ── One axis ──
 // The hand sits at HAND_AT in the stage. Seen side-on, its cup opens between
 // the thumb tip (joint 4) and the index fingertip (joint 8): the globe, the
-// ring, the beam, the rising bits and the scroll lift all share that x.
+// embers and the scroll lift all share that x.
 const HAND_AT = { x: 25, y: 28 };
 const joint = (i: number) => [HAND_JOINTS[i][0] + HAND_AT.x, HAND_JOINTS[i][1] + HAND_AT.y] as const;
 const AXIS_X = (joint(4)[0] + joint(8)[0]) / 2;
 const GX = AXIS_X; // globe centre
 const GY = 100;
-const PALM_Y = 242; // the top of the hand under the cup: the beam's source
-// The ring floats at the cup's rim, midway between the globe's bottom and the
-// thumb tip, so the thumb never reaches it; 0.7 of the globe's width.
-const RING_Y = (GY + R + joint(4)[1]) / 2;
-const RING_RX = 0.7 * R;
-const RING_RY = 7;
+const PALM_Y = 242; // the top of the hand under the cup: where the embers are born
 
 // ── Hand ──
 const BONES: [number, number][] = [
@@ -105,42 +101,72 @@ const StippleHand = memo(() => {
   );
 });
 
-// Bits of the hand lift off the palm inside the beam and converge on the
-// globe; some turn into a digit mid-flight. x0 is where each leaves the palm,
-// x1 where it meets the globe, both as offsets from the axis.
-const BITS = [
-  { x0: -16, x1: -3, delay: 0, size: 3.2, tone: ACCENT },
-  { x0: 9, x1: 2, delay: 0.6, size: 2.6, tone: BLUSH, digit: "1" },
-  { x0: -4, x1: -1, delay: 1.2, size: 3.6, tone: ACCENT },
-  { x0: 17, x1: 3, delay: 1.8, size: 2.8, tone: ACCENT, digit: "0" },
-  { x0: -10, x1: -2, delay: 2.4, size: 2.4, tone: BLUSH },
-  { x0: 4, x1: 1, delay: 3.0, size: 3.0, tone: ACCENT, digit: "1" },
-  { x0: -19, x1: -3, delay: 3.6, size: 2.6, tone: ACCENT },
-  { x0: 13, x1: 2, delay: 4.2, size: 3.2, tone: BLUSH, digit: "0" },
-];
-const BIT_FROM = PALM_Y - 4; // where the bits leave the hand
-const BIT_RISE = GY + R + 2 - BIT_FROM; // up to the globe's bottom (negative)
-
-// The beam: a soft funnel of light from the palm into the globe, a wide
-// cone and a bright core, both fading toward their sides (a mask).
-const BEAM_TOP = GY + R * 0.85;
-const cone = (bottom: number, top: number) =>
-  `${AXIS_X - bottom},${PALM_Y} ${AXIS_X + bottom},${PALM_Y} ${AXIS_X + top},${BEAM_TOP} ${AXIS_X - top},${BEAM_TOP}`;
-
 // The globe's box in the stage, in viewBox units: the canvas is 140 units
 // square around the globe's centre, so the atmosphere fits round the globe.
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
 const GLOBE_BOX = { left: pct(GX - 70, 320), top: pct(GY - 70, 330), width: pct(140, 320) };
 const GLOBE_ORIGIN = `${pct(GX, 320)} ${pct(GY, 330)}`;
-const BEAM_ORIGIN = `${pct(AXIS_X, 320)} ${pct(PALM_Y, 330)}`;
 const SPIN = 0.25; // rad/s at rest
 const SPIN_HOVER = 0.07; // hovering slows it down
 const RISE = 64; // px the globe starts below its place, inside the palm
-// Pointer parallax depth per layer, px at the footer's edge. The ring moves
-// sideways with the globe so it stays centred under it, and up and down with
-// the hand so it keeps its distance from the thumb; the beam is skewed to
-// join the two.
+// Pointer parallax depth per layer, px at the footer's edge. The embers move
+// sideways with the globe, so they keep rising under its centre, and up and
+// down with the hand, so they keep leaving the cup.
 const DEPTH = { globe: 14, hand: 4 };
+
+// ── Embers ──
+// Sparks born in the palm's cup rise toward the globe like embers over a fire,
+// drifting and flickering, and fade out before they reach it. They are drawn
+// on a small canvas centred on the axis, between the hand and the globe, in
+// viewBox units; sizes and rise are in CSS px. A fixed pool: a dead ember is
+// reborn in place, so nothing is allocated per frame.
+const EMBER_BOX = { x: AXIS_X - 40, y: GY + 16, w: 80, h: PALM_Y + 8 - (GY + 16) };
+const EMBER_STYLE = {
+  left: pct(EMBER_BOX.x, 320), top: pct(EMBER_BOX.y, 330),
+  width: pct(EMBER_BOX.w, 320), height: pct(EMBER_BOX.h, 330),
+};
+const EMBER_TONES = [BLUSH, AMBER, ACCENT];
+const TONE_ALPHA = [1, 1, 0.7]; // a solid ultramarine core reads as soot on paper
+const FADE_Y = GY + R * 0.6; // fully faded here, just inside the globe's bottom
+type Ember = {
+  x: number; y: number; rise: number; life: number; age: number; amp: number;
+  freq: number; phase: number; wx: number; wv: number; size: number; tone: number; flick: number;
+};
+/** (Re)birth: a random point in the cup, rising 60-110 px over 2-4 s. */
+const spawn = (e: Ember, unit: number, age = 0) => {
+  e.x = AXIS_X + (Math.random() + Math.random() - 1) * 20;
+  e.y = PALM_Y - 2 - Math.random() * 14;
+  e.rise = (60 + Math.random() * 50) / unit;
+  e.life = 2 + Math.random() * 2;
+  e.age = age * e.life;
+  e.amp = 2 + Math.random() * 4;
+  e.freq = 1.2 + Math.random() * 1.6;
+  e.phase = Math.random() * Math.PI * 2;
+  e.wx = 0; e.wv = 0;
+  e.size = (1 + Math.random() * 2) / unit;
+  const k = Math.random();
+  e.tone = k < 0.45 ? 0 : k < 0.85 ? 1 : 2; // mostly blush and amber, a few ultramarine
+  e.flick = 5 + Math.random() * 7;
+};
+/** A soft glow per tone: a solid core about a fifth of its width, fading out. */
+const glowSprite = (color: string) => {
+  const c = Object.assign(document.createElement("canvas"), { width: 32, height: 32 });
+  const g = c.getContext("2d")!, grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  grad.addColorStop(0, color);
+  grad.addColorStop(0.22, color + "E6");
+  grad.addColorStop(0.4, color + "59");
+  grad.addColorStop(0.7, color + "17");
+  grad.addColorStop(1, color + "00");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 32, 32);
+  return c;
+};
+// Reduced motion: a handful of still embers along the column (dx from the
+// axis and y in viewBox units, size px, tone, alpha).
+const STILL_EMBERS = [
+  [-6, 232, 2.4, 0, 0.9], [7, 221, 1.6, 1, 0.85], [-2, 206, 2.2, 1, 0.8],
+  [9, 192, 1.4, 0, 0.6], [-10, 181, 1.8, 2, 0.5], [3, 170, 1.2, 1, 0.35],
+];
 
 /** A spring toward a target: x, v and one step. */
 const spring = (s: { x: number; v: number }, target: number, dt: number, k = 90, d = 16) => {
@@ -158,8 +184,7 @@ const HandGlobe = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const globeRef = useRef<HTMLDivElement>(null);
   const orbitRef = useRef<HTMLDivElement>(null);
-  const levRef = useRef<SVGSVGElement>(null);
-  const beamRef = useRef<SVGSVGElement>(null);
+  const emberRef = useRef<HTMLCanvasElement>(null);
   const handRef = useRef<SVGSVGElement>(null);
   const satRef = useRef<SVGCircleElement>(null);
 
@@ -170,12 +195,13 @@ const HandGlobe = () => {
     drag: null as null | { x: number; last: number; v: number }, dragged: false,
     px: { x: 0, v: 0 }, py: { x: 0, v: 0 }, target: { x: 0, y: 0 },
     rise: { x: 1, v: 0 }, top: 0, side: 0, dpr: 1, unit: 1, stillDrawn: false,
+    embers: [] as Ember[], sprites: [] as HTMLCanvasElement[], ek: 1,
   });
 
   // Size the canvas to its box and the screen's pixel density; cache the
   // footer's page offset for the scroll-linked rise (no layout reads per frame).
   useEffect(() => {
-    const canvas = canvasRef.current!, root = rootRef.current!;
+    const canvas = canvasRef.current!, root = rootRef.current!, ember = emberRef.current!;
     const s = m.current;
     s.fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     const measure = () => {
@@ -183,10 +209,20 @@ const HandGlobe = () => {
       s.side = Math.round(canvas.clientWidth * s.dpr);
       canvas.width = canvas.height = s.side;
       s.unit = canvas.clientWidth / 140; // CSS px per viewBox unit
+      ember.width = Math.round(ember.clientWidth * s.dpr);
+      ember.height = Math.round(ember.clientHeight * s.dpr);
+      s.ek = ember.width / EMBER_BOX.w; // device px per viewBox unit
       s.top = root.getBoundingClientRect().top + window.scrollY;
       s.stillDrawn = false;
     };
     measure();
+    s.sprites = EMBER_TONES.map(glowSprite);
+    // Fewer on phones; born at random ages so they never start as one burst.
+    s.embers = Array.from({ length: window.innerWidth < 640 ? 22 : 40 }, () => {
+      const e = {} as Ember;
+      spawn(e, s.unit, Math.random());
+      return e;
+    });
     const reduce = prefersReducedMotion();
     if (!reduce) {
       const p = (window.scrollY + window.innerHeight - s.top) / (window.innerHeight * 0.55);
@@ -215,17 +251,54 @@ const HandGlobe = () => {
     };
   }, []);
 
+  // One frame of embers: clear, step each one, draw its glow additively.
+  const drawEmbers = (ctx: CanvasRenderingContext2D, dt: number) => {
+    const s = m.current, k = s.ek, t = s.t;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(k, 0, 0, k, -EMBER_BOX.x * k, -EMBER_BOX.y * k);
+    ctx.globalCompositeOperation = "lighter";
+    if (still) {
+      for (const [dx, y, size, tone, a] of STILL_EMBERS) {
+        const d = (size * 4.5) / s.unit;
+        ctx.globalAlpha = a * TONE_ALPHA[tone];
+        ctx.drawImage(s.sprites[tone], AXIS_X + dx - d / 2, y - d / 2, d, d);
+      }
+      return;
+    }
+    for (const e of s.embers) {
+      e.age += dt;
+      if (e.age >= e.life) spawn(e, s.unit);
+      // a little random wander on top of the sine drift, held near the axis
+      e.wv += ((Math.random() - 0.5) * 40 - e.wv * 1.5) * dt;
+      e.wx = Math.max(-8, Math.min(8, e.wx + e.wv * dt));
+      const p = e.age / e.life;
+      const y = e.y - e.rise * p * (0.75 + 0.25 * p); // lingers over the coals, then lifts
+      const x = e.x + e.amp * Math.sin(e.freq * e.age + e.phase) * (0.3 + p) + e.wx;
+      const near = Math.min(1, Math.max(0, (y - FADE_Y) / 28));
+      const flicker = 0.62 + 0.38 * (0.6 * Math.sin(e.flick * t + e.phase) + 0.4 * Math.sin(2.3 * e.flick * t + 2 * e.phase));
+      // in quickly, then cooling all the way up; gone before the globe
+      const a = Math.min(1, p / 0.08) * Math.min((1 - p) ** 0.6, near) * flicker * TONE_ALPHA[e.tone];
+      if (a <= 0.01) continue;
+      const d = e.size * 4.5 * (1 - 0.35 * p); // shrinks a little as it cools
+      ctx.globalAlpha = a;
+      ctx.drawImage(s.sprites[e.tone], x - d / 2, y - d / 2, d, d);
+    }
+  };
+
   // Runs only while the footer is on screen; reduced motion draws one still frame.
   useFrameWhileVisible(rootRef, (dt) => {
     const s = m.current, canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
-    if (!ctx || !s.side) return;
+    const ectx = emberRef.current?.getContext("2d");
+    if (!ctx || !ectx || !s.side) return;
     if (still) {
       if (!s.stillDrawn) {
         drawGlobe(ctx, s.side, START_YAW, 0, false);
+        drawEmbers(ectx, 0);
         s.stillDrawn = true;
         setDrawn(true);
-        for (const el of [globeRef.current, orbitRef.current, levRef.current, beamRef.current, handRef.current]) {
+        for (const el of [globeRef.current, orbitRef.current, emberRef.current, handRef.current]) {
           if (el) { el.style.transform = ""; el.style.opacity = ""; }
         }
       }
@@ -238,6 +311,7 @@ const HandGlobe = () => {
       s.yaw -= s.spinV * dt;
     }
     drawGlobe(ctx, s.side, s.yaw, s.t, true);
+    drawEmbers(ectx, dt);
     if (!drawn) setDrawn(true);
 
     // Satellite.
@@ -257,17 +331,10 @@ const HandGlobe = () => {
     if (globeRef.current) globeRef.current.style.transform = globe;
     if (orbitRef.current) orbitRef.current.style.transform = globe;
     if (handRef.current) handRef.current.style.transform = `translate3d(${hx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
-    // As the globe rises out of the palm, the ring and the beam fade in.
-    const lit = (Math.max(0, 1 - r * 1.6)).toFixed(3);
-    if (levRef.current) {
-      levRef.current.style.transform = `translate3d(${gx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
-      levRef.current.style.opacity = lit;
-    }
-    if (beamRef.current) {
-      // Base on the palm (hand offset), top on the globe (globe offset).
-      const h = (PALM_Y - GY) * s.unit;
-      beamRef.current.style.transform = `matrix(1, 0, ${((hx - gx) / h).toFixed(4)}, ${(1 - (gy - hy) / h).toFixed(4)}, ${hx.toFixed(2)}, ${hy.toFixed(2)})`;
-      beamRef.current.style.opacity = lit;
+    // As the globe rises out of the palm, the embers fade in.
+    if (emberRef.current) {
+      emberRef.current.style.transform = `translate3d(${gx.toFixed(2)}px, ${hy.toFixed(2)}px, 0)`;
+      emberRef.current.style.opacity = (Math.max(0, 1 - r * 1.6)).toFixed(3);
     }
   });
 
@@ -311,11 +378,12 @@ const HandGlobe = () => {
         <svg ref={handRef} viewBox="0 0 320 330" className="parallax-layer absolute inset-0 w-full h-full overflow-visible" aria-hidden>
           <defs>
             <radialGradient id="palmGlow">
-              <stop offset="0%" stopColor={ACCENT} stopOpacity="0.22" />
-              <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
+              <stop offset="0%" stopColor={AMBER} stopOpacity="0.16" />
+              <stop offset="55%" stopColor={BLUSH} stopOpacity="0.06" />
+              <stop offset="100%" stopColor={BLUSH} stopOpacity="0" />
             </radialGradient>
           </defs>
-          {/* where the beam leaves the palm */}
+          {/* a faint warm glow where the embers leave the palm */}
           <ellipse cx={AXIS_X} cy={PALM_Y + 2} rx={34} ry={8} fill="url(#palmGlow)" />
           {/* ── The hand ── */}
           <g transform={`translate(${HAND_AT.x} ${HAND_AT.y})`}>
@@ -323,99 +391,8 @@ const HandGlobe = () => {
           </g>
         </svg>
 
-        {/* the beam: from the palm up into the globe */}
-        <svg
-          ref={beamRef}
-          viewBox="0 0 320 330"
-          className="parallax-layer pointer-events-none absolute inset-0 w-full h-full overflow-visible"
-          style={{ transformOrigin: BEAM_ORIGIN }}
-          aria-hidden
-        >
-          <defs>
-            <linearGradient id="beamFade" gradientUnits="userSpaceOnUse" x1="0" y1={PALM_Y} x2="0" y2={BEAM_TOP}>
-              <stop offset="0" stopColor={ACCENT} stopOpacity="0" />
-              <stop offset="0.1" stopColor={ACCENT} stopOpacity="1" />
-              <stop offset="0.55" stopColor={ACCENT} stopOpacity="0.7" />
-              <stop offset="0.88" stopColor={ACCENT} stopOpacity="0.45" />
-              <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
-            </linearGradient>
-            {/* soft sides: the cone fades out toward its edges */}
-            <linearGradient id="beamSides">
-              <stop offset="0" stopColor="#fff" stopOpacity="0" />
-              <stop offset="0.5" stopColor="#fff" stopOpacity="1" />
-              <stop offset="1" stopColor="#fff" stopOpacity="0" />
-            </linearGradient>
-            <mask id="beamEdge" maskUnits="userSpaceOnUse" x={AXIS_X - 30} y={BEAM_TOP} width="60" height={PALM_Y - BEAM_TOP}>
-              <rect x={AXIS_X - 30} y={BEAM_TOP} width="60" height={PALM_Y - BEAM_TOP} fill="url(#beamSides)" />
-            </mask>
-          </defs>
-          <g mask="url(#beamEdge)">
-            <polygon points={cone(28, 14)} fill="url(#beamFade)" opacity="0.2" />
-            <polygon points={cone(9, 5)} fill="url(#beamFade)" opacity="0.12" />
-          </g>
-        </svg>
-
-        {/* the levitation ring and the bits rising through it */}
-        <svg ref={levRef} viewBox="0 0 320 330" className="parallax-layer pointer-events-none absolute inset-0 w-full h-full overflow-visible" aria-hidden>
-          {/* back half of the ring, behind the bits */}
-          <path
-            className="lev-ring"
-            d={`M ${AXIS_X - RING_RX} ${RING_Y} A ${RING_RX} ${RING_RY} 0 0 1 ${AXIS_X + RING_RX} ${RING_Y}`}
-            fill="none"
-            stroke={BLUSH}
-            strokeWidth="1"
-            opacity="0.35"
-            style={{ transformOrigin: `${AXIS_X}px ${RING_Y}px` }}
-          />
-          {BITS.map((b, i) => {
-            const style = {
-              "--x0": `${b.x0}px`,
-              "--x1": `${b.x1}px`,
-              "--rise": `${BIT_RISE}px`,
-              "--still": 0.15 + (0.7 * i) / (BITS.length - 1),
-              animationDelay: `${b.delay}s`,
-            } as React.CSSProperties;
-            const square = (cls?: string) => (
-              <rect className={cls} x={AXIS_X - b.size / 2} y={BIT_FROM - b.size / 2} width={b.size} height={b.size} fill={b.tone} />
-            );
-            return (
-              <g key={i} className="beam-bit" style={style}>
-                {b.digit ? (
-                  <>
-                    {square("morph-square")}
-                    <text
-                      className="morph-digit"
-                      x={AXIS_X}
-                      y={BIT_FROM}
-                      fill={b.tone}
-                      fontFamily="JetBrains Mono, ui-monospace, monospace"
-                      fontSize={b.size + 4.5}
-                      fontWeight="600"
-                      textAnchor="middle"
-                      dominantBaseline="central"
-                    >
-                      {b.digit}
-                    </text>
-                  </>
-                ) : (
-                  square()
-                )}
-              </g>
-            );
-          })}
-          {/* front half of the ring, over the bits */}
-          <path
-            className="lev-ring lev-ring-front"
-            d={`M ${AXIS_X - RING_RX} ${RING_Y} A ${RING_RX} ${RING_RY} 0 0 0 ${AXIS_X + RING_RX} ${RING_Y}`}
-            fill="none"
-            stroke={BLUSH}
-            strokeWidth="1.3"
-            opacity="0.8"
-            style={{ transformOrigin: `${AXIS_X}px ${RING_Y}px` }}
-          />
-          {/* a fainter ring pulses outward from it */}
-          <ellipse className="lev-pulse" cx={AXIS_X} cy={RING_Y} rx={RING_RX} ry={RING_RY} fill="none" stroke={BLUSH} strokeWidth="0.8" />
-        </svg>
+        {/* the embers: from the palm's cup up toward the globe */}
+        <canvas ref={emberRef} className="ember-layer parallax-layer pointer-events-none absolute" style={EMBER_STYLE} aria-hidden />
 
         {/* ── The globe: a canvas; the server sends a still image of its first frame ── */}
         <div ref={globeRef} className="parallax-layer absolute aspect-square" style={GLOBE_BOX}>
