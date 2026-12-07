@@ -6,7 +6,7 @@ import {
   useStopOnReducedMotion,
 } from "./useFrameWhileVisible";
 import { HAND_DOTS, HAND_JOINTS } from "./handStipple";
-import { LAND_COLS, LAND_MASK, LAND_STEP } from "./landMask";
+import { drawGlobe, START_YAW } from "./globeCanvas";
 
 /**
  * A palm-up hand offers a digital globe that really rotates (evenly spread
@@ -25,70 +25,6 @@ const PAPER = "#F7F6F2";
 const R = 56; // globe radius
 const GX = 150; // globe centre
 const GY = 110;
-const TILT = 0.32; // fixed axial tilt
-
-// ── Globe: evenly spread points (a Fibonacci sphere), kept where Natural Earth has land ──
-type P3 = { x: number; y: number; z: number };
-const toXYZ = (lat: number, lon: number, r = R): P3 => {
-  const phi = (lat * Math.PI) / 180, lam = (lon * Math.PI) / 180;
-  return { x: r * Math.cos(phi) * Math.cos(lam), y: r * Math.sin(phi), z: r * Math.cos(phi) * Math.sin(lam) };
-};
-
-const MASK = Uint8Array.from(atob(LAND_MASK), (c) => c.charCodeAt(0));
-const isLand = (lat: number, lon: number) => {
-  const row = Math.min(Math.floor((90 - lat) / LAND_STEP), 180 / LAND_STEP - 1);
-  const col = Math.min(Math.floor((lon + 180) / LAND_STEP), LAND_COLS - 1);
-  const k = row * LAND_COLS + col;
-  return ((MASK[k >> 3] >> (k & 7)) & 1) === 1;
-};
-
-const SPHERE_POINTS = 860;
-const GOLDEN_ANGLE = 180 * (3 - Math.sqrt(5)); // degrees
-const landPoints: P3[] = [];
-for (let i = 0; i < SPHERE_POINTS; i++) {
-  const lat = (Math.asin(1 - (2 * (i + 0.5)) / SPHERE_POINTS) * 180) / Math.PI;
-  const lon = ((i * GOLDEN_ANGLE) % 360) - 180;
-  if (isLand(lat, lon)) landPoints.push(toXYZ(lat, lon));
-}
-
-// Graticule: the equator and three meridians (each a full great circle).
-const circle = (f: (deg: number) => P3) => Array.from({ length: 73 }, (_, i) => f(i * 5));
-const GRATICULE: P3[][] = [
-  circle((d) => toXYZ(0, d - 180)),
-  ...[0, 60, 120].map((lon) => circle((d) => toXYZ(d <= 180 ? d - 90 : 270 - d, d <= 180 ? lon : lon - 180))),
-];
-
-// The one personal mark: an arc from Seoul (where he works) to Surabaya (LUMINA's city).
-const SEOUL = toXYZ(37.57, 126.98, 1);
-const SURABAYA = toXYZ(-7.25, 112.75, 1);
-const OMEGA = Math.acos(SEOUL.x * SURABAYA.x + SEOUL.y * SURABAYA.y + SEOUL.z * SURABAYA.z);
-const ARC_STEPS = 24;
-const ARC: P3[] = Array.from({ length: ARC_STEPS + 1 }, (_, i) => {
-  const s = i / ARC_STEPS;
-  const a = Math.sin((1 - s) * OMEGA) / Math.sin(OMEGA);
-  const b = Math.sin(s * OMEGA) / Math.sin(OMEGA);
-  const h = R * (1 + 0.16 * Math.sin(Math.PI * s)); // lifted off the surface
-  return { x: (a * SEOUL.x + b * SURABAYA.x) * h, y: (a * SEOUL.y + b * SURABAYA.y) * h, z: (a * SEOUL.z + b * SURABAYA.z) * h };
-});
-const PULSE_EVERY = 7; // seconds between pulses
-const PULSE_TRAVEL = 1.8; // seconds a pulse takes from Seoul to Surabaya
-
-// Light comes from the upper left, slightly in front (screen x right, y up, z away).
-const LIGHT = { x: -0.55, y: 0.55, z: -0.63 };
-type Q = { sx: number; sy: number; z: number; lit: number };
-const pathOf = (pts: Q[], show: (q: Q) => boolean) => {
-  let d = "";
-  let pen = false;
-  for (const q of pts) {
-    if (show(q)) {
-      d += `${pen ? "L" : "M"}${q.sx.toFixed(1)} ${q.sy.toFixed(1)}`;
-      pen = true;
-    } else pen = false;
-  }
-  return d;
-};
-const onFront = (q: Q) => q.z < 0;
-const notHidden = (q: Q) => q.z < 0 || Math.hypot(q.sx - GX, q.sy - GY) > R;
 
 // ── Hand ──
 const BONES: [number, number][] = [
@@ -163,109 +99,218 @@ const RISERS = [
   { left: "50%", delay: 6.4, size: 4, tone: BLUSH },
 ];
 
+// The globe's box in the stage, in viewBox units (centre 150,110; the canvas
+// is 140 units square so the atmosphere fits around the 56-unit globe).
+const GLOBE_BOX = { left: `${(80 / 320) * 100}%`, top: `${(40 / 330) * 100}%`, width: `${(140 / 320) * 100}%` };
+const SPIN = 0.25; // rad/s at rest
+const SPIN_HOVER = 0.07; // hovering slows it down
+const RISE = 64; // px the globe starts below its place, inside the palm
+// Pointer parallax depth per layer, px at the footer's edge.
+const DEPTH = { globe: 14, ring: 9, risers: 6, hand: 4 };
+
+/** A spring toward a target: x, v and one step. */
+const spring = (s: { x: number; v: number }, target: number, dt: number, k = 90, d = 16) => {
+  s.v += ((target - s.x) * k - s.v * d) * dt;
+  s.x += s.v * dt;
+};
+
 const HandGlobe = () => {
-  const [t, setT] = useState(0);
   const [still, setStill] = useState(false);
+  const [drawn, setDrawn] = useState(false);
   useEffect(() => setStill(prefersReducedMotion()), []);
   useStopOnReducedMotion(() => setStill(true));
 
-  // Runs only while the footer is on screen; reduced motion holds a still frame.
   const rootRef = useRef<HTMLAnchorElement>(null);
-  useFrameWhileVisible(rootRef, (dt) => {
-    if (!still) setT((prev) => prev + dt);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const globeRef = useRef<HTMLDivElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const risersRef = useRef<HTMLDivElement>(null);
+  const handRef = useRef<SVGSVGElement>(null);
+  const satRef = useRef<SVGCircleElement>(null);
+
+  // Motion state lives in a ref: the frame loop writes transforms directly,
+  // so React never re-renders per frame.
+  const m = useRef({
+    t: 0, yaw: START_YAW, spinV: SPIN, hover: false, fine: false,
+    drag: null as null | { x: number; last: number; v: number }, dragged: false,
+    px: { x: 0, v: 0 }, py: { x: 0, v: 0 }, target: { x: 0, y: 0 },
+    rise: { x: 1, v: 0 }, top: 0, side: 0, dpr: 1, stillDrawn: false,
   });
 
-  // Globe projection: rotate about the vertical axis (west to east, opening on
-  // Asia so the first and the still frame show the arc), then a fixed tilt.
-  const yaw = 3.67 - t * 0.5;
-  const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-  const cosT = Math.cos(TILT), sinT = Math.sin(TILT);
-  const project = (q: P3): Q => {
-    const x1 = q.x * cosY + q.z * sinY;
-    const z1 = -q.x * sinY + q.z * cosY;
-    const y2 = q.y * cosT - z1 * sinT;
-    const z2 = q.y * sinT + z1 * cosT;
-    const n = Math.hypot(x1, y2, z2) || 1;
-    return { sx: GX + x1, sy: GY - y2, z: z2, lit: Math.max(0, (x1 * LIGHT.x + y2 * LIGHT.y + z2 * LIGHT.z) / n) };
-  };
-  // Front points large and bright; only every third back point, faint.
-  const land = landPoints.map(project).filter((q, i) => q.z < 0 || i % 3 === 0);
-  const graticule = GRATICULE.map((ring) => pathOf(ring.map(project), onFront));
-  const arc = ARC.map(project);
-  const arcPath = pathOf(arc, notHidden);
-  const phase = (t % PULSE_EVERY) / PULSE_TRAVEL;
-  const pulse = !still && phase > 0 && phase < 1 ? arc[Math.round(phase * ARC_STEPS)] : null;
-  const ends = [arc[0], arc[ARC_STEPS]].filter(onFront);
+  // Size the canvas to its box and the screen's pixel density; cache the
+  // footer's page offset for the scroll-linked rise (no layout reads per frame).
+  useEffect(() => {
+    const canvas = canvasRef.current!, root = rootRef.current!;
+    const s = m.current;
+    s.fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const measure = () => {
+      s.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      s.side = Math.round(canvas.clientWidth * s.dpr);
+      canvas.width = canvas.height = s.side;
+      s.top = root.getBoundingClientRect().top + window.scrollY;
+      s.stillDrawn = false;
+    };
+    measure();
+    const reduce = prefersReducedMotion();
+    if (!reduce) {
+      const p = (window.scrollY + window.innerHeight - s.top) / (window.innerHeight * 0.55);
+      s.rise.x = Math.min(1, Math.max(0, p));
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(canvas);
+    // Pointer parallax across the whole footer (fine pointers only).
+    const footer = root.closest("footer") ?? root;
+    let rect = footer.getBoundingClientRect();
+    const enter = () => { rect = footer.getBoundingClientRect(); };
+    const move = (e: PointerEvent) => {
+      if (!s.fine) return;
+      s.target.x = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
+      s.target.y = Math.max(-1, Math.min(1, ((e.clientY - rect.top) / rect.height) * 2 - 1));
+    };
+    const leave = () => { s.target.x = 0; s.target.y = 0; };
+    footer.addEventListener("pointerenter", enter as EventListener);
+    footer.addEventListener("pointermove", move as EventListener);
+    footer.addEventListener("pointerleave", leave as EventListener);
+    return () => {
+      ro.disconnect();
+      footer.removeEventListener("pointerenter", enter as EventListener);
+      footer.removeEventListener("pointermove", move as EventListener);
+      footer.removeEventListener("pointerleave", leave as EventListener);
+    };
+  }, []);
 
-  const sat = t * 0.9;
+  // Runs only while the footer is on screen; reduced motion draws one still frame.
+  useFrameWhileVisible(rootRef, (dt) => {
+    const s = m.current, canvas = canvasRef.current;
+    const ctx = canvas?.getContext("2d");
+    if (!ctx || !s.side) return;
+    if (still) {
+      if (!s.stillDrawn) {
+        drawGlobe(ctx, s.side, START_YAW, 0, false);
+        s.stillDrawn = true;
+        setDrawn(true);
+        for (const el of [globeRef.current, ringRef.current, risersRef.current, handRef.current]) if (el) el.style.transform = "";
+      }
+      return;
+    }
+    s.t += dt;
+    // Spin: eases toward its rest speed (slower on hover); a drag sets it directly.
+    if (!s.drag) {
+      s.spinV += ((s.hover ? SPIN_HOVER : SPIN) - s.spinV) * Math.min(1, dt * 2.2);
+      s.yaw -= s.spinV * dt;
+    }
+    drawGlobe(ctx, s.side, s.yaw, s.t, true);
+    if (!drawn) setDrawn(true);
+
+    // Satellite.
+    const a = s.t * 0.9;
+    satRef.current?.setAttribute("cx", String(GX + (R + 24) * Math.cos(a)));
+    satRef.current?.setAttribute("cy", String(GY + 16 * Math.sin(a)));
+
+    // Springs: pointer parallax and the scroll-linked rise out of the palm.
+    spring(s.px, s.target.x, dt);
+    spring(s.py, s.target.y, dt);
+    const p = (window.scrollY + window.innerHeight - s.top) / (window.innerHeight * 0.55);
+    spring(s.rise, Math.min(1, Math.max(0, p)), dt, 60, 11);
+    const r = 1 - s.rise.x; // 0 settled, 1 inside the palm
+    const at = (d: number, extra = "") => `translate3d(${(s.px.x * d).toFixed(2)}px, ${(s.py.x * d).toFixed(2)}px, 0)${extra}`;
+    const lift = `translate3d(0, ${(r * RISE).toFixed(2)}px, 0) scale(${(1 - r * 0.3).toFixed(3)})`;
+    if (globeRef.current) globeRef.current.style.transform = at(DEPTH.globe, " " + lift);
+    if (ringRef.current) ringRef.current.style.transform = at(DEPTH.ring, " " + lift);
+    if (risersRef.current) risersRef.current.style.transform = at(DEPTH.risers);
+    if (handRef.current) handRef.current.style.transform = at(DEPTH.hand);
+  });
+
+  // Drag to spin (fine pointers): a drag never follows the link.
+  const onPointerDown = (e: React.PointerEvent) => {
+    const s = m.current;
+    if (still || !s.fine || e.button !== 0) return;
+    s.drag = { x: e.clientX, last: performance.now(), v: 0 };
+    s.dragged = false;
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onPointerMove = (e: React.PointerEvent) => {
+    const s = m.current, d = s.drag;
+    if (!d) return;
+    const now = performance.now(), dx = e.clientX - d.x;
+    if (Math.abs(dx) > 3) s.dragged = true;
+    const turn = dx * 0.012;
+    s.yaw += turn;
+    d.v = -turn / Math.max(0.008, (now - d.last) / 1000);
+    d.x = e.clientX; d.last = now;
+  };
+  const onPointerUp = () => {
+    const s = m.current;
+    if (!s.drag) return;
+    s.spinV = Math.max(-6, Math.min(6, s.drag.v)); // inertia, easing back to the rest spin
+    s.drag = null;
+  };
 
   return (
     <Link
       ref={rootRef}
       to="/play-the-air"
       aria-label="Play the air: a hand-tracking demo"
+      draggable={false}
+      onClickCapture={(e) => {
+        if (m.current.dragged) { e.preventDefault(); m.current.dragged = false; }
+      }}
       className="hand-globe group relative block w-full max-w-[360px] mx-auto select-none"
     >
-      <svg viewBox="0 0 320 330" className="w-full overflow-visible" aria-hidden>
-        <defs>
-          {/* a soft atmosphere just outside the rim, and light on the upper left */}
-          <radialGradient id="globeAtmo">
-            <stop offset="0.83" stopColor={ACCENT} stopOpacity="0" />
-            <stop offset="0.89" stopColor={ACCENT} stopOpacity="0.11" />
-            <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="globeLit" cx="0.34" cy="0.3" r="0.75">
-            <stop offset="0" stopColor={ACCENT} stopOpacity="0.1" />
-            <stop offset="1" stopColor={ACCENT} stopOpacity="0" />
-          </radialGradient>
-          <radialGradient id="palmGlow">
-            <stop offset="0%" stopColor={ACCENT} stopOpacity="0.16" />
-            <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* light the globe throws onto the palm */}
-        <ellipse cx={GX - 8} cy={262} rx={70} ry={18} fill="url(#palmGlow)" />
-
-        {/* ── The globe ── */}
-        <g className="globe-float">
-          <circle cx={GX} cy={GY} r={R + 18} fill={ACCENT} opacity="0.05" />
-          <circle cx={GX} cy={GY} r={R + 7} fill="url(#globeAtmo)" />
-          <circle cx={GX} cy={GY} r={R} fill="url(#globeLit)" />
-          <circle cx={GX} cy={GY} r={R} fill="none" stroke={ACCENT} strokeWidth="1" opacity="0.28" />
-          {graticule.map((d, i) => (
-            <path key={`g${i}`} d={d} fill="none" stroke={ACCENT} strokeWidth="0.6" opacity={i === 0 ? 0.28 : 0.16} />
-          ))}
-          {land.map((q, i) => {
-            const f = q.z < 0 ? -q.z / R : 0; // 0 at the rim, 1 facing you
-            return q.z < 0 ? (
-              <circle key={i} cx={q.sx} cy={q.sy} r={0.8 + f * 1.6} fill={ACCENT} opacity={(0.3 + 0.7 * f) * (0.72 + 0.28 * q.lit)} />
-            ) : (
-              <circle key={i} cx={q.sx} cy={q.sy} r={0.7} fill={ACCENT} opacity={0.09} />
-            );
-          })}
-          {arcPath && <path d={arcPath} fill="none" stroke={BLUSH} strokeWidth="1.1" strokeLinecap="round" opacity="0.75" />}
-          {ends.map((q, i) => (
-            <circle key={`e${i}`} cx={q.sx} cy={q.sy} r={1.8} fill={BLUSH} />
-          ))}
-          {pulse && notHidden(pulse) && <circle cx={pulse.sx} cy={pulse.sy} r={2.6} fill={BLUSH} opacity="0.9" />}
-          <g transform={`rotate(-14 ${GX} ${GY})`}>
-            <ellipse cx={GX} cy={GY} rx={R + 24} ry={16} fill="none" stroke={INK} strokeWidth="1" strokeDasharray="3 6" opacity="0.4" />
-            <circle cx={GX + (R + 24) * Math.cos(sat)} cy={GY + 16 * Math.sin(sat)} r="2.4" fill={BLUSH} />
+      <div className="relative w-full aspect-[320/330]">
+        <svg ref={handRef} viewBox="0 0 320 330" className="parallax-layer absolute inset-0 w-full h-full overflow-visible" aria-hidden>
+          <defs>
+            <radialGradient id="palmGlow">
+              <stop offset="0%" stopColor={ACCENT} stopOpacity="0.16" />
+              <stop offset="100%" stopColor={ACCENT} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          {/* light the globe throws onto the palm */}
+          <ellipse cx={GX - 8} cy={262} rx={70} ry={18} fill="url(#palmGlow)" />
+          {/* levitation ring between palm and globe */}
+          <ellipse className="lev-ring" cx={GX - 12} cy={206} rx={34} ry={7} fill="none" stroke={BLUSH} strokeWidth="1.2" opacity="0.6" />
+          {/* ── The hand ── */}
+          <g transform="translate(25 28)">
+            <StippleHand />
           </g>
-        </g>
+        </svg>
 
-        {/* levitation ring between palm and globe */}
-        <ellipse className="lev-ring" cx={GX - 12} cy={206} rx={34} ry={7} fill="none" stroke={BLUSH} strokeWidth="1.2" opacity="0.6" />
+        {/* ── The globe: a canvas; the server sends a still image of its first frame ── */}
+        <div ref={globeRef} className="parallax-layer absolute aspect-square" style={GLOBE_BOX}>
+          <div
+            className="globe-float relative w-full h-full"
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onPointerEnter={() => (m.current.hover = true)}
+            onPointerLeave={() => (m.current.hover = false)}
+          >
+            <img
+              src="/globe-still.webp"
+              alt=""
+              width={280}
+              height={280}
+              draggable={false}
+              className={`absolute inset-0 w-full h-full transition-opacity duration-300 ${drawn ? "opacity-0" : "opacity-100"}`}
+            />
+            <canvas ref={canvasRef} className="globe-canvas absolute inset-0 w-full h-full" />
+          </div>
+        </div>
 
-        {/* ── The hand ── */}
-        <g transform="translate(25 28)">
-          <StippleHand />
-        </g>
-      </svg>
+        {/* the dashed orbit and its satellite, over the globe */}
+        <div ref={ringRef} className="parallax-layer pointer-events-none absolute inset-0">
+          <svg viewBox="0 0 320 330" className="globe-float w-full h-full overflow-visible" aria-hidden>
+            <g transform={`rotate(-14 ${GX} ${GY})`}>
+              <ellipse cx={GX} cy={GY} rx={R + 24} ry={16} fill="none" stroke={INK} strokeWidth="1" strokeDasharray="3 6" opacity="0.4" />
+              <circle ref={satRef} cx={GX + R + 24} cy={GY} r="2.4" fill={BLUSH} />
+            </g>
+          </svg>
+        </div>
+      </div>
 
       {/* pixels lift off the palm toward the globe; some turn into digits */}
-      <div className="pointer-events-none absolute inset-x-0 top-[72%]" aria-hidden>
+      <div ref={risersRef} className="parallax-layer pointer-events-none absolute inset-x-0 top-[72%]" aria-hidden>
         {RISERS.map((px, i) => (
           <span
             key={i}

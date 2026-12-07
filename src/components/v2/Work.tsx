@@ -45,7 +45,7 @@ const Work = () => (
               </p>
             </div>
 
-            <figure className="hidden md:block">
+            <figure className="hidden md:block" data-parallax="0.05">
               <div className="overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
                 <img
                   src={p.image}

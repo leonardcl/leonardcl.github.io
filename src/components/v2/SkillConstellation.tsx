@@ -110,6 +110,8 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
     lastY: 0,
     ox: 0, // cursor tilt, eased toward the pointer so it trails with weight
     oy: 0,
+    mx: -1e4, // cursor in viewBox units, for brightening nearby nodes
+    my: -1e4,
   });
   const rootRef = useRef<HTMLDivElement>(null);
   const hoveredRef = useRef<string | null>(null);
@@ -185,11 +187,15 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
       const y2 = (n.y + bob) * cosP - z1 * sinP;
       const z2 = (n.y + bob) * sinP + z1 * cosP;
       const f = FOV / (FOV + z2);
-      return [n.id, { x: CX + x1 * f, y: CY + y2 * f, f, z: z2 }];
+      // Pointer parallax by depth: big nodes move more, labels follow (reduced motion: none).
+      const par = reduceMotion ? 0 : (n.big ? 18 : 10) * f;
+      return [n.id, { x: CX + x1 * f + a.ox * par, y: CY + y2 * f + a.oy * par * 0.75, f, z: z2 }];
     })
   );
 
   const isLit = (x: string, y: string) => hovered === x || hovered === y;
+  // 0..1: how close the cursor is to a node (brightens it, draws its edges in).
+  const near = (id: string) => clamp(1 - Math.hypot(projected[id].x - a.mx, projected[id].y - a.my) / 110, 0, 1);
   const isNeighbor = (id: string) =>
     hovered !== null &&
     edges.some(([p, q]) => (p === hovered && q === id) || (q === hovered && p === id));
@@ -224,7 +230,15 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
-      onPointerLeave={onPointerUp}
+      onPointerLeave={() => {
+        onPointerUp();
+        anim.current.mx = anim.current.my = -1e4;
+      }}
+      onMouseMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        anim.current.mx = ((e.clientX - r.left) / r.width) * 520;
+        anim.current.my = ((e.clientY - r.top) / r.height) * 500;
+      }}
     >
       <svg
         viewBox="0 0 520 500"
@@ -261,6 +275,17 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
           );
         })}
 
+        {/* Edges near the cursor draw in over the faint ones */}
+        {!intro &&
+          edges.map(([p, q]) => {
+            const k = Math.max(near(p), near(q));
+            if (k < 0.05 || isLit(p, q)) return null;
+            const pa = projected[p], pb = projected[q];
+            return (
+              <line key={`n${p}-${q}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} pathLength={1}
+                strokeDasharray="1" strokeDashoffset={1 - k} style={{ stroke: ACCENT, strokeWidth: 1.3, opacity: 0.35 + 0.65 * k }} />
+            );
+          })}
         {/* Nodes, far first */}
         {drawOrder.map((node) => {
           const p = projected[node.id];
@@ -271,7 +296,8 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
           const r = (node.big ? 5.5 : 4) * p.f;
           // Depth fade with a floor — far nodes soften, never vanish
           const depthOpacity = clamp((p.f - 0.78) * 2.4 + 0.55, MIN_OPACITY, 1);
-          const nodeOpacity = dimmed ? MIN_OPACITY * 0.8 : depthOpacity;
+          const k = near(node.id);
+          const nodeOpacity = dimmed ? MIN_OPACITY * 0.8 : Math.max(depthOpacity, k);
           return (
             <g
               key={node.id}
@@ -287,7 +313,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
                 r={r + 5 * p.f}
                 fill={active ? BLUSH : ACCENT}
                 style={{
-                  opacity: (active ? 0.28 : 0.1) * depthOpacity * 1.5,
+                  opacity: (active ? 0.28 : 0.1 + 0.2 * k) * depthOpacity * 1.5,
                   transition: "fill 0.35s ease",
                 }}
               />
@@ -295,7 +321,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
                 cx={p.x}
                 cy={p.y}
                 r={active ? r + 1.5 : r}
-                fill={active ? BLUSH : related ? ACCENT : INK}
+                fill={active ? BLUSH : related || k > 0.5 ? ACCENT : INK}
                 style={{ opacity: nodeOpacity, transition: "fill 0.35s ease" }}
               />
               <text

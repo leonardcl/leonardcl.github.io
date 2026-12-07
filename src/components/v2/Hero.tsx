@@ -18,6 +18,9 @@ const Hero = () => {
     pointer.current = { x: (fx - 0.5) * 2, y: (fy - 0.5) * 2 };
     litRef.current?.style.setProperty("--mx", `${fx * 100}%`);
     litRef.current?.style.setProperty("--my", `${fy * 100}%`);
+    // The dot grid drifts the other way, slower (index.css .hero-grid).
+    sectionRef.current?.style.setProperty("--px", (fx - 0.5).toFixed(3));
+    sectionRef.current?.style.setProperty("--py", (fy - 0.5).toFixed(3));
   };
 
   return (

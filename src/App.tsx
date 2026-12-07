@@ -1,3 +1,4 @@
+import { useScrollParallax } from "./components/v2/useScrollParallax";
 import './App.css';
 
 import { useEffect } from 'react';
@@ -14,6 +15,7 @@ import FooterV2 from './components/v2/FooterV2';
 import PageMeta from './components/v2/PageMeta';
 
 function App() {
+  useScrollParallax();
   const location = useLocation();
 
   // With real paths, a hash is just an in-page anchor again.
