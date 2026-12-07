@@ -59,7 +59,7 @@ const About = () => (
                 </div>
                 <div className="about-rule mt-3 pl-[18px] flex-1 flex flex-col border-l border-line">
                   <p className="text-inkmuted text-[15px] leading-relaxed">{domain.note}</p>
-                  <ul className="mt-auto pt-4 flex flex-wrap gap-2" aria-label={`Where to see ${domain.title}`}>
+                  <ul className="mt-5 flex flex-wrap gap-2" aria-label={`Where to see ${domain.title}`}>
                     {domain.proofs.map((proof) => (
                       <li key={proof.href + proof.label}>
                         <a
