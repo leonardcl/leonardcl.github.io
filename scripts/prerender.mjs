@@ -65,4 +65,12 @@ for (const [route, title, description] of ROUTES) {
   writeFileSync(join(dir, "index.html"), html);
 }
 
-console.log(`prerendered ${ROUTES.length} routes`);
+// The home page gets its full HTML, rendered by the SSR build of the app
+// (dist-ssr/entry-server.js), so it reads with JavaScript off. The other
+// routes above keep the empty shell: they render on the client.
+const { render } = await import(join(root, "dist-ssr/entry-server.js"));
+const home = shell.replace('<div id="root"></div>', `<div id="root">${render()}</div>`);
+if (home === shell) throw new Error('prerender: <div id="root"></div> not found in dist/index.html');
+writeFileSync(join(dist, "index.html"), home);
+
+console.log(`prerendered ${ROUTES.length} routes and the home page HTML`);

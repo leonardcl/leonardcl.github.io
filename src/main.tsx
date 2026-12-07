@@ -78,12 +78,19 @@ const router = createBrowserRouter([
   },
 ]);
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const tree = (
   <React.StrictMode>
-    {/* <HashRouter> */}
-      <RouterProvider router={router} />
-    {/* </HashRouter> */}
+    <RouterProvider router={router} />
     {/* Mounted once, globally — listens on every page for the reward signal. */}
     <RewardSignal />
   </React.StrictMode>
 );
+
+// The home page ships pre-rendered HTML (scripts/prerender.mjs): hydrate it.
+// Any other path renders fresh, replacing that HTML if a 404 redirect served it.
+const container = document.getElementById('root')!;
+if (container.hasChildNodes() && window.location.pathname === '/') {
+  ReactDOM.hydrateRoot(container, tree);
+} else {
+  ReactDOM.createRoot(container).render(tree);
+}

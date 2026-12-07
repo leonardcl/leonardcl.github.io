@@ -114,7 +114,10 @@ const Tile = ({ demo, n, playing }: { demo: Demo; n: number; playing: boolean })
 const Playground = () => {
   // Loops start on their own unless the visitor asked the OS for less motion;
   // either way the button below turns them on or off.
-  const [playing, setPlaying] = useState(() => !prefersReducedMotion());
+  const [playing, setPlaying] = useState(true);
+  useEffect(() => {
+    if (prefersReducedMotion()) setPlaying(false);
+  }, []);
 
   return (
     <section id="playground" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
