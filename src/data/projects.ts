@@ -69,7 +69,7 @@ export const projects: Project[] = [
     link: "https://github.com/leonardcl/smart-garden",
     image: smartGardenRig,
     alt: "The Smart Garden breadboard: a microcontroller, a temperature and humidity sensor, a traffic-light LED module and a potentiometer, wired with jumper cables.",
-    figure: "the breadboard rig, December 2020",
+    figure: "the breadboard rig",
     tags: ["IoT", "ESP32", "Android"],
     year: "2024",
   },
