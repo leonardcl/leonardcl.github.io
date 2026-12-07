@@ -23,6 +23,15 @@
   });
 </script>
     <meta charset="UTF-8" />
+    <!-- Scroll-reveal styles hide content only when JavaScript runs to show it again. -->
+    <script>
+      // Failsafe: if the app never mounts (the bundle failed to load), drop the
+      // class after 4 s so the pre-rendered content shows.
+      document.documentElement.classList.add("js");
+      setTimeout(function () {
+        if (!document.documentElement.hasAttribute("data-app")) document.documentElement.classList.remove("js");
+      }, 4000);
+    </script>
     <script>
       // Unpack the path that 404.html encoded, so the router sees the real URL.
       (function (l) {
@@ -128,8 +137,8 @@
     }
     </script>
     <title>Writing — Leonard Christopher Limanjaya</title>
-    <script type="module" crossorigin src="/assets/index-BFpu6FDT.js"></script>
-    <link rel="stylesheet" crossorigin href="/assets/index-D_k5y6jb.css">
+    <script type="module" crossorigin src="/assets/index-DmWnPuvO.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-4Nn5wwen.css">
   </head>
   <body style="background-color: #FAF9F5; margin: 0; padding: 0;">
     <div id="root"></div>
