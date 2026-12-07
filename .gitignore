@@ -133,3 +133,6 @@ temp/
 .yarn/build-state.yml
 .yarn/install-state.gz
 .pnp.*
+
+# unslop-anything visits and wiring records stay local (they hold private paths)
+.unslop-anything/

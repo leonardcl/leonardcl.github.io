@@ -24,7 +24,14 @@
 </script>
     <meta charset="UTF-8" />
     <!-- Scroll-reveal styles hide content only when JavaScript runs to show it again. -->
-    <script>document.documentElement.classList.add("js");</script>
+    <script>
+      // Failsafe: if the app never mounts (the bundle failed to load), drop the
+      // class after 4 s so the pre-rendered content shows.
+      document.documentElement.classList.add("js");
+      setTimeout(function () {
+        if (!document.documentElement.hasAttribute("data-app")) document.documentElement.classList.remove("js");
+      }, 4000);
+    </script>
     <script>
       // Unpack the path that 404.html encoded, so the router sees the real URL.
       (function (l) {

@@ -38,6 +38,22 @@ export function useFrameWhileVisible(
   }, [ref]);
 }
 
+/**
+ * Calls `stop()` now and whenever the visitor turns on "reduce motion" in the
+ * OS, so looping videos stop even if the setting changes mid-visit.
+ */
+export function useStopOnReducedMotion(stop: () => void) {
+  const stopRef = useRef(stop);
+  stopRef.current = stop;
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const apply = () => mq.matches && stopRef.current();
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+}
+
 /** True when the visitor asked the OS for less motion. Read once per mount. */
 export const prefersReducedMotion = () =>
   typeof window !== "undefined" &&

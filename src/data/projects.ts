@@ -21,7 +21,7 @@ export const projects: Project[] = [
   {
     title: "SKYRAG",
     description:
-      "A keyword-separated RAG system that writes personal learning paths with an LLM. It pulls out the keywords first and retrieves courses for each one, so the path suggests courses that exist and stay on topic. Published in IEEE Access.",
+      "A keyword-separated RAG system that writes personal learning paths with an LLM. It pulls out the keywords first and retrieves courses for each one, and it is designed to suggest courses that exist and stay on topic. Published in IEEE Access.",
     link: "https://github.com/leonardcl/skyrag",
     image: skyragFigure,
     alt: "Figure 2 of the SKYRAG paper: the naïve RAG pipeline on the left, SKYRAG's keyword retrieval on the right.",
@@ -32,7 +32,7 @@ export const projects: Project[] = [
   {
     title: "Pic2Plate",
     description:
-      "Point a camera at your ingredients and get a recipe. A vision-language model lists the ingredients, then retrieval-augmented generation picks recipes that fit your dietary preferences and shows their nutrition. Published in Sensors (MDPI).",
+      "Point a camera at your ingredients and get a recipe. A vision-language model lists the ingredients, then it retrieves matching recipes and an LLM customises them to your dietary preferences, with their nutrition. Published in Sensors (MDPI).",
     link: "https://github.com/leonardcl/pic2plate",
     image: pic2platePipeline,
     alt: "The Pic2Plate pipeline: a photo and a prompt go to ingredient recognition, an ingredient list, a RAG system, and the chosen recipes.",
@@ -43,13 +43,13 @@ export const projects: Project[] = [
   {
     title: "Reinforcement Learning Retro",
     description:
-      "DQN and A2C agents that learn Super Mario Bros and Felix the Cat from the screen. A hands-on study of what makes deep RL converge, including a reward that pays Mario for moving right and docks him for standing still.",
+      "DQN and A2C agents that learn Super Mario Bros and Felix the Cat from the screen. A hands-on study of what makes deep RL converge. Some runs used only the game's own reward; others added one that pays Mario for moving right and docks him for standing still.",
     link: "https://github.com/leonardcl/reinforcement-learning-retro",
     image: rlRetroInput,
     alt: "A Super Mario Bros frame and, beside it, the same frame turned grey, cropped and stacked four deep as the agent's input.",
     figure: "the agent's input, four greyed frames",
     tags: ["reinforcement learning", "DQN", "A2C"],
-    year: "2024",
+    year: "2023",
   },
   {
     title: "DingDong: student engagement analysis",
@@ -65,12 +65,12 @@ export const projects: Project[] = [
   {
     title: "Smart Garden IoT",
     description:
-      "Soil, temperature and light sensors switch the watering and the lights on their own. ESP32 hardware, with a web dashboard and an Android app.",
+      "Soil, temperature and light sensors switch the watering and the lights on their own. A WeMos D1 Mini (ESP8266) runs it, with a web dashboard and an Android app.",
     link: "https://github.com/leonardcl/smart-garden",
     image: smartGardenRig,
-    alt: "The Smart Garden breadboard: a microcontroller, a temperature and humidity sensor, a traffic-light LED module and a potentiometer, wired with jumper cables.",
+    alt: "The Smart Garden breadboard: a WeMos D1 Mini, a temperature and humidity sensor, a traffic-light LED module and a potentiometer, wired with jumper cables.",
     figure: "the breadboard rig",
-    tags: ["IoT", "ESP32", "Android"],
+    tags: ["IoT", "ESP8266", "Android"],
     year: "2024",
   },
 ];

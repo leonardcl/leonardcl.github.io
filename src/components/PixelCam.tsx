@@ -1,5 +1,6 @@
 import { cameraError } from "./v2/cameraError";
 import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import Nav from "./v2/Nav";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
@@ -172,11 +173,11 @@ export default function PixelCam() {
         </div>
 
         <div className="grid md:grid-cols-3 gap-6">
-          <div ref={wrapRef} className="md:col-span-2 border border-line overflow-hidden bg-bone relative">
+          <div ref={wrapRef} className={`md:col-span-2 border border-line overflow-hidden bg-bone relative ${running ? "" : "min-h-[380px]"}`}>
             <video ref={videoRef} className="hidden" playsInline muted />
             <canvas ref={canvasRef} className="block w-full" />
             {!running && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 min-h-[380px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
                 <p className="font-mono text-sm text-inkmuted" aria-live="polite">{starting ? "opening camera…" : "camera is off"}</p>
                 <button
                   className="font-mono text-xs px-5 py-2.5 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent transition-colors disabled:opacity-50"
@@ -185,7 +186,7 @@ export default function PixelCam() {
                 >
                   start camera ▸
                 </button>
-                {error && <p role="alert" className="max-w-sm px-6 font-mono text-xs text-ink leading-relaxed">{error}</p>}
+                {error && <p role="alert" className="max-w-sm font-mono text-xs text-ink leading-relaxed">{error}</p>}
               </div>
             )}
           </div>
@@ -242,7 +243,7 @@ export default function PixelCam() {
             </div>
             <div className="mt-5 pt-4 border-t border-line text-xs text-inkmuted space-y-1.5 leading-relaxed">
               <p>Bright areas stay bone (negative space); shadows become ink, midtones ultramarine — with the occasional blush bit.</p>\n              <p><b>contrast</b> mode: edges and detail render as digits, flat areas as squares — the numbers trace your features.</p>
-              <p className="text-blush/80">the same digitization as the hand in the footer ✳</p>
+              <p>Want your hands to make sound instead? <Link to="/play-the-air" className="text-ink underline underline-offset-2 hover:text-accent">Play the air</Link> uses the same webcam, on your device.</p>
             </div>
           </div>
         </div>

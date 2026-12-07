@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { site } from "../../data/site";
 import { demos } from "../../data/playground";
 import { Clip } from "./Playground";
-import { prefersReducedMotion } from "./useFrameWhileVisible";
+import { useStopOnReducedMotion } from "./useFrameWhileVisible";
 
 // Breaking the fog: the demo built on the SIGHT research, recorded live.
 const fog = demos[0];
@@ -12,9 +12,7 @@ const Hero = () => {
   // The loop starts on its own unless the visitor asked the OS for less
   // motion; the pause button below turns it off either way.
   const [playing, setPlaying] = useState(true);
-  useEffect(() => {
-    if (prefersReducedMotion()) setPlaying(false);
-  }, []);
+  useStopOnReducedMotion(() => setPlaying(false));
 
   return (
     <section id="home" className="relative min-h-screen min-h-svh flex flex-col justify-center">
@@ -84,7 +82,7 @@ const Hero = () => {
             className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
           >
             <div className="aspect-[16/10] overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
-              <Clip demo={fog} playing={playing} />
+              <Clip demo={fog} playing={playing} onStopped={() => setPlaying(false)} />
             </div>
           </Link>
           <figcaption className="mt-3 flex items-baseline justify-between gap-4 font-mono text-[11px] text-inkmuted">

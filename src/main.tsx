@@ -95,6 +95,8 @@ const tree = (
 // The home page ships pre-rendered HTML (scripts/prerender.mjs): hydrate it.
 // Any other path renders fresh, replacing that HTML if a 404 redirect served it.
 const container = document.getElementById('root')!;
+// Tells the index.html failsafe that the app is running (it keeps the reveal styles).
+document.documentElement.setAttribute('data-app', '');
 if (container.hasChildNodes() && window.location.pathname === '/') {
   ReactDOM.hydrateRoot(container, tree);
 } else {

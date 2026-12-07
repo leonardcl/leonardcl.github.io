@@ -3,10 +3,12 @@ import { Link } from "react-router-dom";
 import { demos, Demo } from "../../data/playground";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
-import { prefersReducedMotion } from "./useFrameWhileVisible";
+import { useStopOnReducedMotion } from "./useFrameWhileVisible";
 
 /** A recorded loop that plays only while on screen and while previews are on. */
-export const Clip = ({ demo, playing }: { demo: Demo; playing: boolean }) => {
+/** onStopped: the browser refused to play (autoplay blocked, a bad file), so the
+ *  caller's play/pause control can say what is really happening. */
+export const Clip = ({ demo, playing, onStopped }: { demo: Demo; playing: boolean; onStopped?: () => void }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
 
@@ -21,7 +23,11 @@ export const Clip = ({ demo, playing }: { demo: Demo; playing: boolean }) => {
   useEffect(() => {
     const v = ref.current;
     if (!v) return;
-    if (playing && inView) v.play().catch(() => {});
+    if (playing && inView)
+      v.play().catch((e: unknown) => {
+        // AbortError only means a pause() overtook this play(); anything else stopped it.
+        if (!(e instanceof DOMException && e.name === "AbortError")) onStopped?.();
+      });
     else v.pause();
   }, [playing, inView]);
 
@@ -75,7 +81,7 @@ const HandPoints = () => (
   </svg>
 );
 
-const Tile = ({ demo, n, playing }: { demo: Demo; n: number; playing: boolean }) => (
+const Tile = ({ demo, n, playing, onStopped }: { demo: Demo; n: number; playing: boolean; onStopped: () => void }) => (
   <Link
     to={demo.path}
     className="play-tile group flex h-full flex-col p-4 sm:p-5 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
@@ -83,7 +89,7 @@ const Tile = ({ demo, n, playing }: { demo: Demo; n: number; playing: boolean })
     <div className="aspect-[16/10] overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
       <div className="h-full w-full group-hover:scale-[1.03] transition-transform duration-700 ease-out">
         {demo.clip ? (
-          <Clip demo={demo} playing={playing} />
+          <Clip demo={demo} playing={playing} onStopped={onStopped} />
         ) : demo.poster ? (
           <img src={demo.poster} alt="" width={640} height={400} loading="lazy" className="play-media" />
         ) : (
@@ -103,6 +109,7 @@ const Tile = ({ demo, n, playing }: { demo: Demo; n: number; playing: boolean })
       }`}
     >
       {demo.title}
+      {demo.camera && <span className="sr-only"> (uses your webcam)</span>}
       <span aria-hidden="true" className="work-arrow inline-block ml-2 text-accent transition-[opacity,transform] duration-300">→</span>
     </h3>
     <p className={`mt-2 text-[15px] text-inkmuted leading-relaxed max-w-xl ${demo.big ? "" : "hidden sm:block"}`}>
@@ -115,9 +122,7 @@ const Playground = () => {
   // Loops start on their own unless the visitor asked the OS for less motion;
   // either way the button below turns them on or off.
   const [playing, setPlaying] = useState(true);
-  useEffect(() => {
-    if (prefersReducedMotion()) setPlaying(false);
-  }, []);
+  useStopOnReducedMotion(() => setPlaying(false));
 
   return (
     <section id="playground" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
@@ -143,7 +148,7 @@ const Playground = () => {
         {demos.map((d, i) => (
           <div key={d.path} className={`bg-bone ${d.big ? "col-span-2 sm:col-span-1 lg:col-span-3" : "lg:col-span-2"}`}>
             <Reveal delay={Math.min(i * 60, 240)} className="h-full">
-              <Tile demo={d} n={i + 1} playing={playing} />
+              <Tile demo={d} n={i + 1} playing={playing} onStopped={() => setPlaying(false)} />
             </Reveal>
           </div>
         ))}
