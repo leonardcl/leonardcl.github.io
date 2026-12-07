@@ -21,8 +21,10 @@ export type Project = {
 // the project: a figure from its paper or report, a screenshot or a photo.
 export const projects: Project[] = [
   // His two companies' products come first: they are his current work.
-  // Their loops sit in public/work/ (LUMINA: the booth's arm rendered with the
-  // LUMINA film kit; Batara: the raw takes of his Magician demo film).
+  // Their loops sit in public/work/. LUMINA: a wide loop rendered from his
+  // Nova5 cinematic film (Blender), Dobot Nova5 meshes and URDF from
+  // Dobot-Arm/TCP-IP-ROS-6AXis @0924e785, dobot_description, MIT licence.
+  // Batara: the raw takes of his Magician demo film.
   {
     title: "LUMINA",
     description:
@@ -30,8 +32,8 @@ export const projects: Project[] = [
     link: "https://luminaworks.id",
     image: "/work/lumina-loop-poster.webp",
     video: { webm: "/work/lumina-loop.webm", mp4: "/work/lumina-loop.mp4" },
-    alt: "A 3D render of the LUMINA Robot Booth's arm: a cream arm with gold joints sweeps its camera through an edge light in the dark.",
-    figure: "the robot arm, rendered with the LUMINA film kit",
+    alt: "A 3D render of the LUMINA Robot Booth's arm, a Dobot Nova5 carrying a cinema camera, moving on a round platform in a dark studio.",
+    figure: "the arm and its camera, a 3D render from the LUMINA film",
     tags: ["robot arm", "event booth", "QR delivery"],
     year: "2026",
   },
