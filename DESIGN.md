@@ -312,7 +312,7 @@ Colour is restrained. One ultramarine (`{colors.primary}`, Tailwind `accent`, #3
 - Mono lowercase for every control and every piece of metadata.
 - Square corners everywhere; the only round shapes are dots, the blog tag pill and inline code.
 - Hairline borders (`{colors.hairline}`) and whitespace do the structuring; there are no filled cards on the home page.
-- Motion is a short rise on first view, a few decorative loops that pause off screen, and hover effects that exist only for a mouse.
+- Motion is a short rise on first view, a few decorative loops that pause off screen, and hover effects that exist only for a mouse. Selected Work is scrubbed by scroll: each frame wipes open (clip-path) as it enters, its picture settles from 1.06 and drifts up to 24px slower than the frame, its loop plays only on screen; a mouse gets a 1.03 zoom and a "view ↗" label that follows it. Reduced motion: posters only, nothing moves.
 
 ## Colors
 
@@ -386,8 +386,8 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 - **Container:** `max-w-site` = 72rem (1152px), centred, with 24px side padding (`px-6`) that grows to 40px from 640px (`sm:px-10`). The blog article column is narrower, `max-w-3xl` (48rem).
 - **Section rhythm:** 64px top and bottom (`py-16`), 96px from `sm` (`py-24`). Section headers sit 40px above their content, 56px from `sm`.
 - **Nav:** fixed, 56px tall (`h-14`); `scroll-padding-top: 80px` keeps anchored headings clear of it. The hero adds 96px top padding (`pt-24`) for the same reason; the blog index adds 144px (`pt-36`).
-- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `4fr / 8fr` from `lg` with a 64px gap (the lead, bio and now lines left; the four domain cards right, 2-up from `sm`); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
-- **Rows, not cards:** Work, Experience and Publications are lists separated by hairlines. Work rows are 32px tall padding top and bottom, 40px from `md`; publication rows 28px.
+- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `4fr / 8fr` from `lg` with a 64px gap (the lead, bio and now lines left; the four domain cards right, 2-up from `sm`); Selected Work: LUMINA and Batara as feature rows, media `3fr / 2fr` (about 60%) on alternating sides from `md` with a 56px gap, then the other projects as a two-column card grid (figure on top, an odd last card spans both columns, figure beside the text); every figure is a 16:9 frame in full colour, paper figures whole on their own paper white (#FBF9F7); publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
+- **Rows, not cards:** Experience and Publications are lists separated by hairlines; publication rows 28px. Work's two feature rows keep the hairlines (40px padding, 64px from `md`); its other projects are cards.
 - **Spacing scale:** Tailwind's default 4px scale. The values that recur are 24, 32, 40, 56, 64 and 96px; the YAML `spacing` block records those.
 
 ## Elevation & Depth

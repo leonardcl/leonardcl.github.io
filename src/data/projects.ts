@@ -11,6 +11,8 @@ export type Project = {
   image: string;
   alt: string; // what the picture shows
   figure: string; // the mono "fig." caption: where the picture comes from
+  video?: { webm: string; mp4: string }; // a silent loop; `image` is its poster
+  diagram?: boolean; // a paper figure: shown whole, on white, so its text reads
   tags: string[];
   year: string;
 };
@@ -19,16 +21,17 @@ export type Project = {
 // the project: a figure from its paper or report, a screenshot or a photo.
 export const projects: Project[] = [
   // His two companies' products come first: they are his current work.
-  // Their pictures sit in public/work/ (LUMINA: the arm render on
-  // luminaworks.id/robot-booth/; Batara: a frame of his Magician demo film).
+  // Their loops sit in public/work/ (LUMINA: the booth's arm rendered with the
+  // LUMINA film kit; Batara: the raw takes of his Magician demo film).
   {
     title: "LUMINA",
     description:
       "The LUMINA Robot Booth is a camera on a robot arm that moves around your guests: slow-motion film and multi-angle photos for weddings and events in Surabaya. There is also a photo card booth. Guests get their photos and short clips on their phones by QR code, with no app, and AI photo styles are optional. I built it through my studio, ProjekinAja.",
     link: "https://luminaworks.id",
-    image: "/work/lumina-robot-arm.webp",
-    alt: "A render of the LUMINA Robot Booth's arm: a white arm with gold joints holding its phone camera above a round stage.",
-    figure: "the robot arm, a render from luminaworks.id",
+    image: "/work/lumina-loop-poster.webp",
+    video: { webm: "/work/lumina-loop.webm", mp4: "/work/lumina-loop.mp4" },
+    alt: "A 3D render of the LUMINA Robot Booth's arm: a cream arm with gold joints sweeps its camera through an edge light in the dark.",
+    figure: "the robot arm, rendered with the LUMINA film kit",
     tags: ["robot arm", "event booth", "QR delivery"],
     year: "2026",
   },
@@ -37,8 +40,9 @@ export const projects: Project[] = [
     description:
       "A block-coding platform where learners go from blocks to AI, robotics and hardware. The editor is built on Scratch, and the same blocks drive a Dobot Magician robot arm on screen or the real one. Made by ProjekinAja, PT Surya Sarana Dinamika (SSD) and Petra.",
     link: "https://batara.projects.petra.ac.id",
-    image: "/work/batara-editor-magician.webp",
-    alt: "The Batara editor: a stack of blocks that move the Magician arm, and beside it the stage panel with the arm in 3D.",
+    image: "/work/batara-loop-poster.webp",
+    video: { webm: "/work/batara-loop.webm", mp4: "/work/batara-loop.mp4" },
+    alt: "The Batara editor running a stack of pick-and-place blocks, and beside it the 3D Magician arm lifting a grey cube and carrying it across.",
     figure: "the editor and the 3D arm, from my demo film",
     tags: ["block coding", "Scratch", "robotics"],
     year: "2026",
@@ -51,6 +55,7 @@ export const projects: Project[] = [
     image: skyragFigure,
     alt: "Figure 2 of the SKYRAG paper: the naïve RAG pipeline on the left, SKYRAG's keyword retrieval on the right.",
     figure: "paper figure 2 · naïve RAG beside SKYRAG",
+    diagram: true,
     tags: ["LLM", "RAG", "education"],
     year: "2024",
   },
@@ -62,6 +67,7 @@ export const projects: Project[] = [
     image: pic2platePipeline,
     alt: "The Pic2Plate pipeline: the photo goes to ingredient recognition and becomes a list of ingredients; that list and the preference prompt go to the RAG system, which returns the chosen recipes.",
     figure: "the pipeline, photo to recipe",
+    diagram: true,
     tags: ["vision-language", "RAG", "recommendation"],
     year: "2024",
   },
@@ -73,6 +79,7 @@ export const projects: Project[] = [
     image: rlRetroInput,
     alt: "A Super Mario Bros frame and, beside it, the same frame turned grey, cropped and stacked four deep as the agent's input.",
     figure: "the agent's input, four greyed frames",
+    diagram: true,
     tags: ["reinforcement learning", "DQN", "A2C"],
     year: "2023",
   },

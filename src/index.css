@@ -520,8 +520,8 @@ html {
 /* ── Staged entrances. A section header arrives in order: the eyebrow
    fades up, its hairline draws from the left, the title slides out of its
    mask. A .reveal-parts block keeps its own box still and reveals its
-   [data-part] children instead, --part steps apart by 80 ms. Work pictures
-   wipe open left to right and settle from 1.04. All once, all on the house
+   [data-part] children instead, --part steps apart by 80 ms. (Work pictures
+   are scrubbed by scroll instead: Work.tsx.) All once, all on the house
    ease-out, all transitions (so a fast scroller never waits on keyframes). ── */
 .js .sh-eyebrow {
     opacity: 0;
@@ -542,17 +542,52 @@ html {
     transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1), transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
     transition-delay: calc(var(--part, 0) * 80ms + var(--after, 0ms));
 }
-.js .reveal-parts .work-frame {
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--after, 0ms);
-}
-.js .reveal-parts .work-settle {
-    transform: scale(1.04);
-    transition: transform 800ms cubic-bezier(0.22, 1, 0.36, 1) var(--after, 0ms);
-}
 .reveal-parts.is-visible [data-part] { opacity: 1; transform: none; }
-.reveal-parts.is-visible .work-frame { clip-path: inset(0 0 0 0); }
-.reveal-parts.is-visible .work-settle { transform: none; }
+
+/* ── Selected Work media. Work.tsx's scroll listener writes the frame's
+   clip-path (the wipe) and .work-inner's transform (drift and settle) and sets
+   --plx, how far the inner layer reaches past the frame so its drift never
+   shows an edge. A loop fades in over its poster once it really plays. ── */
+.work-inner {
+    top: calc(-1 * var(--plx, 0px));
+    bottom: calc(-1 * var(--plx, 0px));
+    transform-origin: 50% 50%;
+    will-change: transform;
+}
+/* paper figures: whole, clear of the drift, on their own paper white (#FBF9F7) */
+.work-diagram {
+    inset: calc(var(--plx, 0px) + 3%) 3%;
+    width: 94%;
+    height: calc(100% - 2 * var(--plx, 0px) - 6%);
+}
+.work-video {
+    opacity: 0;
+    transition: opacity 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.work-video.is-playing { opacity: 1; }
+.work-zoom { transition: transform 700ms cubic-bezier(0.22, 1, 0.36, 1); }
+.work-view {
+    display: none;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    pointer-events: none;
+    padding: 4px 8px;
+    background: #191918;
+    color: #FAF9F5;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.05em;
+    opacity: 0;
+    transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .group:hover .work-zoom { transform: scale(1.03); }
+    .work-view { display: block; }
+    .group:hover .work-view { opacity: 1; }
+}
 
 /* ── Route transitions (View Transitions API, through react-router's
    viewTransition links): the page cross-fades, the nav holds still, and a
@@ -590,12 +625,10 @@ html {
     .js .sh-eyebrow,
     .js .sh-rule,
     .js .reveal-parts [data-part],
-    .js .reveal-parts .work-settle,
     .js .title-mask > span {
         opacity: 1;
         transform: none;
     }
-    .js .reveal-parts .work-frame { clip-path: none; }
     ::view-transition-group(*),
     ::view-transition-old(*),
     ::view-transition-new(*) {
