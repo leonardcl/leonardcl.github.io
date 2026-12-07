@@ -40,7 +40,7 @@ const FooterV2 = () => (
         </a>
 
         <p className="mt-8 max-w-xl text-inkmuted leading-relaxed">
-          Looking for a mentor? Find me at{" "}
+          I mentor at{" "}
           <a
             href="https://projekinaja.com"
             target="_blank"
@@ -49,7 +49,7 @@ const FooterV2 = () => (
           >
             ProjekinAja
           </a>
-          . Have a project to ship?{" "}
+          . If you have a project to build,{" "}
           <a
             href="https://studio.projekinaja.com"
             target="_blank"

@@ -77,15 +77,6 @@ const Hero = () => {
             {site.tagline}
           </p>
 
-          <p
-            className="mt-10 font-display italic text-ink/80 text-xl sm:text-2xl rise-blur"
-            style={{ animationDelay: "600ms" }}
-          >
-            <span className="text-blush">“</span>
-            {site.motto[0]} {site.motto[1]}
-            <span className="text-blush">”</span>
-          </p>
-
           <div
             className="mt-12 flex items-center gap-6 rise-blur"
             style={{ animationDelay: "720ms" }}

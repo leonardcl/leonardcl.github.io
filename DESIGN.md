@@ -329,7 +329,7 @@ The Tailwind theme (`tailwind.config.js`, `theme.extend.colors`) defines seven c
 - **On Ink** (`{colors.on-ink}`, #FAF9F5): the same bone, used as text on ink and on ultramarine fills.
 
 ### Text
-- **Ink** (`{colors.ink}`, Tailwind `ink`, #191918): headings, body in articles, primary button fill. Contrast on bone 16.70:1. Opacity variants appear in a few places: `ink/90` (About lead), `ink/80` (hero quote), `ink/70` (footer motto).
+- **Ink** (`{colors.ink}`, Tailwind `ink`, #191918): headings, body in articles, primary button fill. Contrast on bone 16.70:1. Opacity variants appear in a few places: `ink/90` (About lead), `ink/70` (footer motto).
 - **Ink Muted** (`{colors.ink-muted}`, Tailwind `inkmuted`, #6B6A64): body copy on the home page, nav links at rest, metadata, eyebrows, footer links. Contrast on bone 5.15:1.
 
 ### Lines
@@ -359,8 +359,8 @@ Fallbacks are Tailwind's default serif, sans and mono stacks.
 | `{typography.display-page}` | Fraunces | 48px, 72px from `sm` | 500; second line italic 300 blush | 1.02 | 0 | Blog index title |
 | `{typography.headline-section}` | Fraunces | 36px, 60px from `sm` | 500; italic word 300 blush | 1.25 | 0 | Section titles, footer "Let's build something." |
 | `{typography.headline-row}` | Fraunces | 24px, 30px from `sm` | 500 | 36px | 0 | Work row titles |
-| `{typography.title}` | Fraunces | 20px, 24px from `sm` | 500 | 32px | 0 | About domain titles, timeline titles, publication titles (18px to 20px) |
-| `{typography.lead-serif}` | Fraunces | 20px, 24px from `sm` | 300 | 1.625 | 0 | First About paragraph; hero quote uses the same size in italic 400 at `ink/80` |
+| `{typography.title}` | Fraunces | 20px, 24px from `sm` | 500 | 32px | 0 | Timeline titles, publication titles (18px to 20px) |
+| `{typography.lead-serif}` | Fraunces | 20px, 24px from `sm` | 300 | 1.625 | 0 | About lead |
 | `{typography.wordmark}` | Fraunces | 18px | 600 | 28px | -0.025em | "leonard**cl**." with `cl` in ultramarine and the dot in blush |
 | `{typography.body-lg}` | Inter | 18px, 20px from `sm` | 400 | 1.625 | 0 | Hero tagline |
 | `{typography.body-article}` | Inter | 17px (1.0625rem) | 400 | 1.85 | 0 | Blog article body |
@@ -386,7 +386,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 - **Container:** `max-w-site` = 72rem (1152px), centred, with 24px side padding (`px-6`) that grows to 40px from 640px (`sm:px-10`). The blog article column is narrower, `max-w-3xl` (48rem).
 - **Section rhythm:** 64px top and bottom (`py-16`), 96px from `sm` (`py-24`). Section headers sit 40px above their content, 56px from `sm`.
 - **Nav:** fixed, 56px tall (`h-14`); `scroll-padding-top: 80px` keeps anchored headings clear of it. The hero adds 96px top padding (`pt-24`) for the same reason; the blog index adds 144px (`pt-36`).
-- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap, and its four domains in a 2-column grid from `sm`; work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer heading `7fr / 5fr` from `lg`; footer link columns 3-up from `sm`.
+- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead left, the bio and the tools paragraph right; no cards or icons); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer heading `7fr / 5fr` from `lg`; footer link columns 3-up from `sm`.
 - **Rows, not cards:** Work, Experience and Publications are lists separated by hairlines. Work rows are 32px tall padding top and bottom, 40px from `md`; publication rows 28px.
 - **Spacing scale:** Tailwind's default 4px scale. The values that recur are 24, 32, 40, 56, 64 and 96px; the YAML `spacing` block records those.
 
@@ -434,7 +434,7 @@ Project pictures are real artifacts of each project (a paper or report figure pr
 Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on hover. On touch they get 8px vertical padding (`[@media(pointer:coarse)]:py-2`) for a bigger target.
 
 ### Hero
-**`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → a Fraunces italic quote with blush quote marks → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
+**`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
 ### Section header
 **`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
@@ -488,7 +488,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 | Breakpoint (Tailwind default) | Width | Changes |
 |---|---|---|
 | base | under 640px | 24px gutters; 64px section padding; hero kicker breaks onto two lines; work thumbnail full width above the text; skills shown as a static mono line; one-column everything |
-| `sm` | 640px | 40px gutters; 96px section padding; larger titles; About domains 2-up; publications get the 150px year column; footer links 3-up |
+| `sm` | 640px | 40px gutters; 96px section padding; larger titles; publications get the 150px year column; footer links 3-up |
 | `md` | 768px | Desktop nav replaces the menu toggle; work rows switch to text plus 260px greyscale thumbnail |
 | `lg` | 1024px | Hero splits 6/6 and shows the skill constellation; About splits 5/7; footer heading and globe side by side |
 

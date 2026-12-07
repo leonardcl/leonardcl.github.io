@@ -21,7 +21,7 @@ export const projects: Project[] = [
   {
     title: "SKYRAG",
     description:
-      "A keyword-separated RAG system that generates personalized learning paths with LLMs — built to kill hallucination and irrelevance in educational retrieval. Published in IEEE Access.",
+      "A keyword-separated RAG system that writes personal learning paths with an LLM. It pulls out the keywords first and retrieves courses for each one, so the path suggests courses that exist and stay on topic. Published in IEEE Access.",
     link: "https://github.com/leonardcl/skyrag",
     image: skyragFigure,
     alt: "Figure 2 of the SKYRAG paper: the naïve RAG pipeline on the left, SKYRAG's keyword retrieval on the right.",
@@ -32,7 +32,7 @@ export const projects: Project[] = [
   {
     title: "Pic2Plate",
     description:
-      "Point a camera at your ingredients, get a recipe. Vision-language ingredient detection + retrieval-augmented recipe generation, with nutrition and dietary preferences built in. Published in Sensors (MDPI).",
+      "Point a camera at your ingredients and get a recipe. A vision-language model lists the ingredients, then retrieval-augmented generation picks recipes that fit your dietary preferences and shows their nutrition. Published in Sensors (MDPI).",
     link: "https://github.com/leonardcl/pic2plate",
     image: pic2platePipeline,
     alt: "The Pic2Plate pipeline: a photo and a prompt go to ingredient recognition, an ingredient list, a RAG system, and the chosen recipes.",
@@ -43,7 +43,7 @@ export const projects: Project[] = [
   {
     title: "Reinforcement Learning Retro",
     description:
-      "Teaching agents to beat Super Mario Bros and Felix the Cat with DQN and A2C — a hands-on study of what actually makes deep RL converge.",
+      "DQN and A2C agents that learn Super Mario Bros and Felix the Cat from the screen. A hands-on study of what makes deep RL converge, including a reward that pays Mario for moving right and docks him for standing still.",
     link: "https://github.com/leonardcl/reinforcement-learning-retro",
     image: rlRetroInput,
     alt: "A Super Mario Bros frame and, beside it, the same frame turned grey, cropped and stacked four deep as the agent's input.",
@@ -52,9 +52,9 @@ export const projects: Project[] = [
     year: "2024",
   },
   {
-    title: "DingDong — Student Engagement Analysis",
+    title: "DingDong: student engagement analysis",
     description:
-      "Real-time emotion and behavior detection over webcam to measure student engagement in online classes. Desktop app, OpenCV pipeline.",
+      "A desktop app that detects emotion and behavior from the webcam in real time, to measure how engaged students are in online classes. The pipeline runs on OpenCV.",
     link: "https://github.com/leonardcl/dingdong-fer",
     image: dingdongCover,
     alt: "The DingDong desktop app recognising Leonard's face and reading the expression as neutral.",
@@ -65,7 +65,7 @@ export const projects: Project[] = [
   {
     title: "Smart Garden IoT",
     description:
-      "Soil, temperature, and light sensing with automated irrigation and lighting — ESP32 hardware, web dashboard, and an Android app.",
+      "Soil, temperature and light sensors switch the watering and the lights on their own. ESP32 hardware, with a web dashboard and an Android app.",
     link: "https://github.com/leonardcl/smart-garden",
     image: smartGardenRig,
     alt: "The Smart Garden breadboard: a microcontroller, a temperature and humidity sensor, a traffic-light LED module and a potentiometer, wired with jumper cables.",

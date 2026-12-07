@@ -4,14 +4,13 @@ export const site = {
   name: "Leonard Christopher Limanjaya",
   shortName: "leonardcl",
   role: "engineer & founder",
-  // Hero kicker — a plain role line; the motto lives only in the hero quote.
+  // Hero kicker: a plain role line. The motto is the footer's 悟 · 修 · 成.
   // On a phone the location drops to its own line, without the dot.
   kicker: "robotics & AI engineer",
   location: "South Korea",
-  // One confident sentence. This is the first thing every visitor reads.
+  // The first thing every visitor reads: what he does, in facts from this page.
   tagline:
-    "I build intelligent systems — robots, AI products, and the studio that ships them.",
-  motto: ["Turn curiosity into systems;", "turn systems into impact."],
+    "Robotics software engineer at WaveAI, working on navigation and person-following for a trolley robot. My research is reinforcement learning when the agent can only see part of the world (SIGHT, ACM TIST 2026). I also run ProjekinAja, a software studio.",
   email: "leonardchristopher002@gmail.com",
   github: "https://github.com/leonardcl",
   linkedin: "https://id.linkedin.com/in/leonardcl",
@@ -27,29 +26,12 @@ export const site = {
   ],
 };
 
-// ── About — short bio + the four domains. ──
+// ── About: a short bio, then the tools and where they were used. ──
 export const about = {
+  lead: "I research reinforcement learning and build robots that have to work outside the lab. Through ProjekinAja I also ship AI products.",
   bio: [
-    "I live where robotics, machine learning, and AI meet — researching reinforcement learning, shipping AI products, and building robots that work outside the lab.",
-    "I learn by building. Every project, paper, and late-night experiment feeds the same loop: understand a system deeply, then push it somewhere it hasn't been.",
-  ],
-  expertise: [
-    {
-      title: "Software Development",
-      note: "Python, C/C++, JavaScript & TypeScript — functional and OOP, from scripts to products.",
-    },
-    {
-      title: "Artificial Intelligence",
-      note: "Computer vision, reinforcement learning, LLMs, RAG, and finance applications.",
-    },
-    {
-      title: "Robot Development",
-      note: "UR3, ROS2, Gazebo, OpenAI Gym — simulation to real hardware.",
-    },
-    {
-      title: "Electrical Engineering",
-      note: "Embedded software, IoT, industrial automation, and PLC.",
-    },
+    "I learn by building. I try to understand a system properly, then push it somewhere it hasn't been.",
+    "I write Python, C/C++, JavaScript and TypeScript. I used reinforcement learning for SIGHT, the Mario agents and a stock-trading benchmark, LLMs with RAG for SKYRAG and Pic2Plate, and computer vision for DingDong and a CCTV safety system. Smart Garden and the trolley's control board are my embedded and IoT work. I also use ROS2, Gazebo, UR3 and OpenAI Gym, and know PLC and industrial automation.",
   ],
 };
 
