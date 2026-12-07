@@ -9,8 +9,8 @@ const About = () => (
   <section id="about" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
     <SectionHeader eyebrow="want to know more about me?" title="About" italicTitle="me" icon={<IconFingerprint />} />
 
-    <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-14 lg:gap-20">
-      {/* Bio */}
+    <div className="grid lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-14 lg:gap-16">
+      {/* Bio, then three short "now" lines */}
       <Reveal>
         <div className="space-y-6">
           {about.bio.map((paragraph, i) => (
@@ -25,54 +25,52 @@ const About = () => (
               {paragraph}
             </p>
           ))}
+          <dl className="pt-4 font-mono text-[12px] space-y-2.5">
+            {about.now.map(([label, value]) => (
+              <div key={label} className="flex items-baseline gap-3">
+                <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent -translate-y-px" />
+                <dt className="w-[72px] shrink-0 text-inkmuted">{label}</dt>
+                <dd className="text-ink">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </Reveal>
 
-      {/* Expertise: the four domains, each with proof further down this page.
-          Hover or keyboard focus lifts the card, speeds the icon's bob and
-          underlines the proof links (index.css, "About: domain cards"). */}
+      {/* Expertise: four equal cards. Each is a column whose note grows, so the
+          chip rows of cards side by side share a top line. Hover or keyboard
+          focus: lift 2px, accent rule, icon strokes redraw once, chips underline
+          (index.css, "About: domain cards"). */}
       <div className="grid sm:grid-cols-2 gap-x-10 gap-y-12">
         {about.expertise.map((domain, i) => {
           const Icon = domainIcons[i];
-          const tone = i % 2 === 0 ? "accent" : "blush";
+          const tone = i % 2 === 0 ? "text-accent" : "text-blush";
           return (
             <Reveal key={domain.title} delay={i * 100} className="h-full">
-              {/* A column: the note grows, so the "see" rows of two cards side by side share a top line. */}
-              <div className={`about-card group about-card--${tone} h-full flex flex-col`}>
+              <div className="about-card group h-full flex flex-col">
                 <div className="flex items-center gap-3">
-                  <span className={`about-icon w-8 h-8 shrink-0 ${tone === "accent" ? "text-accent" : "text-blush"}`}>
+                  <span className={`about-icon w-8 h-8 shrink-0 ${tone}`}>
                     <Icon className="w-full h-full" />
                   </span>
-                  <h3
-                    className={`font-display text-xl sm:text-2xl text-ink font-medium transition-colors duration-300 ${
-                      tone === "accent"
-                        ? "group-hover:text-accent group-focus-within:text-accent"
-                        : "group-hover:text-blush group-focus-within:text-blush"
-                    }`}
-                  >
+                  <h3 className="font-display text-xl sm:text-2xl lg:text-[22px] lg:whitespace-nowrap text-ink font-medium">
                     {domain.title}
                   </h3>
                 </div>
-                <div
-                  className={`mt-3 pl-[18px] flex-1 flex flex-col border-l border-line transition-colors duration-300 ${
-                    tone === "accent"
-                      ? "group-hover:border-accent group-focus-within:border-accent"
-                      : "group-hover:border-blush group-focus-within:border-blush"
-                  }`}
-                >
+                <div className="about-rule mt-3 pl-[18px] flex-1 flex flex-col border-l border-line">
                   <p className="text-inkmuted text-[15px] leading-relaxed">{domain.note}</p>
-                  <p className="mt-auto pt-2 font-mono text-[12px] text-inkmuted flex flex-wrap items-baseline gap-x-2">
-                    <span>see</span>
-                    {domain.proofs.map((proof, j) => (
-                      <span key={proof.href + proof.label} className="inline-flex items-baseline gap-x-2">
-                        <a href={proof.href} className="proof-link inline-block py-2 text-accent">
-                          {proof.label}
+                  <ul className="mt-auto pt-4 flex flex-wrap gap-2" aria-label={`Where to see ${domain.title}`}>
+                    {domain.proofs.map((proof) => (
+                      <li key={proof.href + proof.label}>
+                        <a
+                          href={proof.href}
+                          className="proof-chip inline-flex items-center gap-1.5 border border-line px-2.5 py-1.5 font-mono text-[12px] text-accent"
+                        >
+                          <span className="proof-label">{proof.label}</span>
+                          <span aria-hidden="true">→</span>
                         </a>
-                        {/* The dot trails its link, so a wrapped line starts with a link. */}
-                        {j < domain.proofs.length - 1 && <span aria-hidden="true">·</span>}
-                      </span>
+                      </li>
                     ))}
-                  </p>
+                  </ul>
                 </div>
               </div>
             </Reveal>

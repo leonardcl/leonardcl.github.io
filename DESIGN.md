@@ -386,7 +386,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 - **Container:** `max-w-site` = 72rem (1152px), centred, with 24px side padding (`px-6`) that grows to 40px from 640px (`sm:px-10`). The blog article column is narrower, `max-w-3xl` (48rem).
 - **Section rhythm:** 64px top and bottom (`py-16`), 96px from `sm` (`py-24`). Section headers sit 40px above their content, 56px from `sm`.
 - **Nav:** fixed, 56px tall (`h-14`); `scroll-padding-top: 80px` keeps anchored headings clear of it. The hero adds 96px top padding (`pt-24`) for the same reason; the blog index adds 144px (`pt-36`).
-- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `5fr / 7fr` from `lg` with an 80px gap (the serif lead and the bio left; the four domain cards right, 2-up from `sm`); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
+- **Grids:** hero `6fr / 6fr` from `lg` with a 40px gap; About `4fr / 8fr` from `lg` with a 64px gap (the lead, bio and now lines left; the four domain cards right, 2-up from `sm`); work rows `1fr / 260px` from `md` with a 48px gap; publications `150px / 1fr` from `sm` with a 40px gap; footer link columns 3-up from `sm`.
 - **Rows, not cards:** Work, Experience and Publications are lists separated by hairlines. Work rows are 32px tall padding top and bottom, 40px from `md`; publication rows 28px.
 - **Spacing scale:** Tailwind's default 4px scale. The values that recur are 24, 32, 40, 56, 64 and 96px; the YAML `spacing` block records those.
 
@@ -437,7 +437,7 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 **`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
 ### About domain cards
-Four cards (Software Development, Artificial Intelligence, Robot Development, Electrical Engineering), no box: a 32px line icon in ultramarine or blush (alternating) that bobs with `iconBob` (4.5s), a Fraunces title, then a note in `body-sm` behind a 1px left hairline, and a mono 12px "see" line whose proof links jump to the place on this page that proves the note (a Selected work row by its `#work-<slug>` id, the Playground, Publications or Experience). Proof links are ultramarine with a faint underline that turns solid. Mouse hover or keyboard focus inside a card lifts it 4px, speeds the bob to 1.5s, colours the title and hairline in the card's tone and makes the underlines solid; reduced motion stops the bob and the lift. Every proof must name a fact already on the page.
+About splits `4fr / 8fr` from `lg`. Left: the serif lead, the bio, then three mono "now" lines (12px, an ultramarine 6px dot, an ink-muted label 72px wide, the value in ink). Right: four equal cards (Software Development, Artificial Intelligence, Robot Development, Electrical Engineering), no box. Each card is a column: a 32px line icon in ultramarine or blush (alternating) that bobs with `iconBob` (4.5s) and a Fraunces title (22px at `lg`, one line), then a 1px left rule holding the note in `body-sm` and, pinned to the bottom, a row of proof chips (mono 12px, ultramarine, hairline border, trailing →) that jump to the proof on this page (a Selected work row by its `#work-<slug>` id, the Playground, Publications or Experience), so the chip rows of cards side by side share a top line. Mouse hover or keyboard focus: the card lifts 2px, its rule turns ultramarine, the icon strokes redraw once (`iconDraw`, 700ms) and the chip labels underline. Reduced motion keeps a still state. Every chip names a fact already on the page.
 
 ### Section header
 **`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
@@ -495,7 +495,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 | base | under 640px | 24px gutters; 64px section padding; hero kicker breaks onto two lines; work thumbnail full width above the text; skills shown as a static mono line; one-column everything |
 | `sm` | 640px | 40px gutters; 96px section padding; larger titles; publications get the 150px year column; footer links 3-up |
 | `md` | 768px | Desktop nav replaces the menu toggle; work rows switch to text plus 260px greyscale thumbnail |
-| `lg` | 1024px | Hero splits 6/6 and shows the skill constellation; About splits 5/7; footer link columns stay 3-up |
+| `lg` | 1024px | Hero splits 6/6 and shows the skill constellation; About splits 4/8; footer link columns stay 3-up |
 
 Touch handling (`index.css`): no tap highlight, `touch-action: manipulation` on links and controls (no double-tap delay), no font inflation, 16px form fields on coarse pointers, range sliders padded to a 27px touch height while the drawn track stays 3px.
 

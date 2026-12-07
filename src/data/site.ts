@@ -31,7 +31,13 @@ export const site = {
 export type Proof = { label: string; href: string };
 export type Domain = { title: string; note: string; proofs: Proof[] };
 
-export const about: { bio: string[]; expertise: Domain[] } = {
+export const about: { bio: string[]; now: [string, string][]; expertise: Domain[] } = {
+  // Three short mono lines under the bio, facts already on the site.
+  now: [
+    ["now", "robotics software at WaveAI"],
+    ["research", "SIGHT, ACM TIST 2026"],
+    ["based", site.location],
+  ],
   bio: [
     "I live where robotics, machine learning, and AI meet — researching reinforcement learning, shipping AI products, and building robots that work outside the lab.",
     "I learn by building. Every project, paper, and late-night experiment feeds the same loop: understand a system deeply, then push it somewhere it hasn't been.",
