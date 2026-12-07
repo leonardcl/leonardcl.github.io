@@ -33,23 +33,34 @@ export default function PixelCam() {
 
   const [starting, setStarting] = useState(false);
 
+  // The open stream lives in its own ref: on unmount React has already cleared
+  // videoRef, so reading the stream from the video element would miss it.
+  const streamRef = useRef<MediaStream | null>(null);
+  const alive = useRef(true);
+  const release = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+
   const start = async () => {
     setError(null);
     setStarting(true);
-    let stream: MediaStream | null = null;
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
         audio: false,
       });
+      streamRef.current = stream;
+      // Left the page while the permission prompt was open.
+      if (!alive.current) return release();
       const video = videoRef.current!;
       video.srcObject = stream;
       await video.play();
       setRunning(true);
     } catch (e) {
       // Startup can fail after the camera opened: release it, never leave it running.
-      stream?.getTracks().forEach((t) => t.stop());
-      if (videoRef.current) videoRef.current.srcObject = null;
+      release();
       setError(cameraError(e) ?? "The camera didn't start. Reload the page and press start again.");
     } finally {
       setStarting(false);
@@ -57,15 +68,18 @@ export default function PixelCam() {
   };
 
   const stop = () => {
-    const video = videoRef.current;
-    if (video?.srcObject) {
-      (video.srcObject as MediaStream).getTracks().forEach((t) => t.stop());
-      video.srcObject = null;
-    }
+    release();
     setRunning(false);
   };
 
-  useEffect(() => stop, []); // release camera on unmount
+  // Release the camera on unmount, which also covers every route change.
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      stop();
+    };
+  }, []);
 
   // After a failure the start button is enabled again: put keyboard focus on it for a retry.
   const startRef = useRef<HTMLButtonElement | null>(null);

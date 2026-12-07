@@ -32,7 +32,7 @@ function App() {
     <div className="App bg-bone text-ink font-sans">
       <PageMeta
         title="Robotics & AI Engineer"
-        description="Leonard Christopher Limanjaya — robotics software engineer, AI researcher, and founder of ProjekinAja. Reinforcement learning, computer vision, LLMs and RAG, ROS2 robotics."
+        description="Robotics software engineer at WaveAI, reinforcement learning researcher (SIGHT, ACM TIST 2026), and founder of ProjekinAja, a software studio."
         path="/"
       />
       <Nav />

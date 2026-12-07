@@ -443,9 +443,18 @@ export default function PlayTheAir() {
     audio.current = { ctx, master, voices, delay, feedback, echoMix, reverbMix, drive: driveNode, driveMix, dry };
   };
 
+  // The open stream lives in its own ref: on unmount React has already cleared
+  // videoRef, so reading the stream from the video element would miss it.
+  const streamRef = useRef<MediaStream | null>(null);
+  const alive = useRef(true);
+  const release = () => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  };
+
   const start = async () => {
     setError(null);
-    let stream: MediaStream | null = null;
     try {
       setStatus("loading hand tracking…");
       // Fetched at runtime, never bundled — the model is far larger than
@@ -463,10 +472,13 @@ export default function PlayTheAir() {
       });
 
       setStatus("opening camera…");
-      stream = await navigator.mediaDevices.getUserMedia({
+      const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
         audio: false,
       });
+      streamRef.current = stream;
+      // Left the page while the permission prompt was open.
+      if (!alive.current) return release();
       const video = videoRef.current!;
       video.srcObject = stream;
       await video.play();
@@ -476,8 +488,7 @@ export default function PlayTheAir() {
       setRunning(true);
     } catch (e) {
       // Startup can fail after the camera opened: release it, never leave it running.
-      stream?.getTracks().forEach((t) => t.stop());
-      if (videoRef.current) videoRef.current.srcObject = null;
+      release();
       setStatus("");
       setError(
         cameraError(e) ??
@@ -488,11 +499,7 @@ export default function PlayTheAir() {
 
   const stop = () => {
     cancelAnimationFrame(raf.current);
-    const video = videoRef.current;
-    if (video?.srcObject) {
-      (video.srcObject as MediaStream).getTracks().forEach((t) => t.stop());
-      video.srcObject = null;
-    }
+    release();
     const a = audio.current;
     if (a) {
       a.voices.forEach((v) => v.gain.gain.setTargetAtTime(0, a.ctx.currentTime, 0.02));
@@ -510,7 +517,13 @@ export default function PlayTheAir() {
   };
 
   // Always release the camera and silence the synth when leaving the page.
-  useEffect(() => stop, []);
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      stop();
+    };
+  }, []);
 
   useEffect(() => {
     if (!running) return;
