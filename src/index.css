@@ -53,6 +53,14 @@ body::after {
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
+/* Keyboard focus: one ultramarine ring on every link, button and field.
+   Mouse clicks don't show it (:focus-visible); components that need a tighter
+   ring set their own outline utilities, which win over this rule. */
+:focus-visible {
+    outline: 2px solid #3538CD;
+    outline-offset: 3px;
+}
+
 /* Elegant text selection */
 ::selection {
     background: #3538CD;
@@ -75,6 +83,10 @@ body::after {
         background-size 0.5s cubic-bezier(0.22, 1, 0.36, 1),
         color 0.4s ease,
         transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.u-link:focus-visible {
+    color: #3538CD;
+    background-size: 100% 2px, 100% 1px;
 }
 @media (hover: hover) and (pointer: fine) {
     .u-link:hover {

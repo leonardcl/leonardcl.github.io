@@ -39,7 +39,7 @@ const Timeline = ({
 
             <span
               className={`font-mono text-xs tracking-wider ${
-                tone === "accent" ? "text-accent" : "text-blush"
+                tone === "accent" ? "text-accent" : "text-inkmuted"
               }`}
             >
               {item.dates}
@@ -56,7 +56,7 @@ const Timeline = ({
               {item.points.map((pt, j) => (
                 <li
                   key={j}
-                  className="text-inkmuted/90 leading-relaxed max-w-2xl text-[15px]"
+                  className="text-inkmuted leading-relaxed max-w-2xl text-[15px]"
                 >
                   <span
                     className={`mr-2 ${

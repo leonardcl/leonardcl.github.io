@@ -320,7 +320,7 @@ The Tailwind theme (`tailwind.config.js`, `theme.extend.colors`) defines seven c
 ### Brand
 - **Ultramarine / Primary** (`{colors.primary}`, Tailwind `accent`, #3538CD): links on hover, active nav underline, the 2px scroll progress bar, hero kicker, career timeline line and dates, publication years, lit hero dots, `::selection` background, scrollbar thumb on hover, bold text inside blog articles. Contrast on bone 7.67:1.
 - **Accent Dim** (`{colors.primary-dim}`, Tailwind `accentdim`, #8A8CE0): defined in the theme but used by no component. See Known Gaps.
-- **Blush / Secondary** (`{colors.secondary}`, Tailwind `blush`, #D6336C): italic word in section titles and the footer heading, the 6px rotated diamond before eyebrows, hero quote marks, the education timeline line and dates, blog tag pill text, the "·" separators in the footer motto, link hover inside articles, the italic "0" of the 404 page, the pulsing diamond of the route loader. Contrast on bone 4.38:1, which passes for large text only.
+- **Blush / Secondary** (`{colors.secondary}`, Tailwind `blush`, #D6336C): italic word in section titles and the footer heading, the 6px rotated diamond before eyebrows, hero quote marks, the education timeline line, blog tag pill text, the "·" separators in the footer motto, link hover inside articles, the italic "0" of the 404 page, the pulsing diamond of the route loader. Contrast on bone 4.38:1, which passes for large text only.
 
 ### Surface
 - **Bone / Neutral** (`{colors.neutral}`, Tailwind `bone`, #FAF9F5): page background, set three times (inline on `<html>` and `<body>`, and `!important` in `index.css`) so no white flash shows before CSS loads; also `theme-color`, scrollbar track and the fill inside timeline dots. The nav uses it at 85% opacity with `backdrop-blur-md`; blog cards at 60% with `backdrop-blur-sm`.
@@ -441,7 +441,7 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 ### Lists
 **`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale 16:10 picture with its `fig.` caption from `md` (above the text on phones). Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
 
-**`timeline-item`**: a 2px vertical line (gradient from the tone colour through 50% to hairline) that draws downward on first view, a 12px bone dot with a 2px tone border centred on it, a mono date in the tone colour, a Fraunces title with the organisation in Inter ink-muted, and em-dash bullet points. Career uses ultramarine (`timeline-date-career`, `timeline-dot`); education uses blush.
+**`timeline-item`**: a 2px vertical line (gradient from the tone colour through 50% to hairline) that draws downward on first view, a 12px bone dot with a 2px tone border centred on it, a mono date in the tone colour, a Fraunces title with the organisation in Inter ink-muted, and em-dash bullet points. Career uses ultramarine (`timeline-date-career`, `timeline-dot`); education uses a blush line and dot with ink-muted dates, since blush fails AA at 12px.
 
 **`publication-row`**: mono year in ultramarine (shown once per year group), Fraunces title with ↗ when linked, Inter authors with a mono venue.
 
@@ -459,7 +459,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 **`footer`**: hairline top border, 96px vertical padding from `sm`. A plain Fraunces "Contact" title, the email as a `.u-link`, one Inter line on mentoring and ProjekinAja Studio, then three columns: wordmark, "elsewhere" links, "playground" links (`footer-column-label` headings in 11px lowercase mono). External links end in ↗; internal links carry no arrow. Last line: copyright in 11px mono and the motto glyphs "悟 · 修 · 成" in Fraunces with blush dots.
 
 ### Small system details
-**`text-selection`**: ultramarine background, bone text. **`scrollbar-thumb`**: 8px WebKit scrollbar, hairline-strong thumb with 4px corners, ultramarine on hover; Firefox uses `scrollbar-width: thin` with the same colours. **`divider`**: 1px hairline.
+**`focus-ring`**: every focusable element shows a 2px ultramarine outline 3px outside it on keyboard focus (`:focus-visible` in `index.css`); `.u-link` also takes its hover underline and colour on focus. **`text-selection`**: ultramarine background, bone text. **`scrollbar-thumb`**: 8px WebKit scrollbar, hairline-strong thumb with 4px corners, ultramarine on hover; Firefox uses `scrollbar-width: thin` with the same colours. **`divider`**: 1px hairline.
 
 ## Do's and Don'ts
 
@@ -536,13 +536,11 @@ Easter eggs share the system: five quick clicks on the wordmark (or the Konami c
 
 ## Known Gaps
 
-- **Blush small text fails WCAG AA.** #D6336C on #FAF9F5 is 4.38:1 (AA needs 4.5:1 below 24px, or 18.66px bold). It passes for the large italic title words but is used at 11px to 12px for education timeline dates, the blog tag pill and the reward-signal caption. Not changed here.
-- **Faded muted text fails AA.** Timeline bullet points use `text-inkmuted/90`, which blends to about #797872 on bone: 4.20:1 at 15px. Not changed here.
+- **Blush small text fails WCAG AA.** #D6336C on #FAF9F5 is 4.38:1 (AA needs 4.5:1 below 24px, or 18.66px bold). Education timeline dates moved to ink-muted (5.15:1) on 2026-12-07; blush is still used at 11px for the blog tag pill and the reward-signal caption.
 - **`accentdim` (#8A8CE0) is defined but unused** (2.89:1 on bone, so it could not carry text anyway). It is listed as `{colors.primary-dim}` only to match the Tailwind config.
 - **Quicksand is still loaded from Google Fonts** and mapped to `font-quicksand`, but nothing uses it. The Tailwind comment calls it "legacy pages"; those pages now use the v2 palette and fonts.
 - **Unused keyframes**: Tailwind defines `riseIn`, `float`, `moveLeft` and `fade`; no component uses them. `App.css` still holds Vite starter rules (`.logo`, `.card`, `.read-the-docs`) that match nothing on the site.
 - **Smooth scroll is declared twice** (`index.css` and `App.css`); harmless, but the second copy is redundant.
-- **No focus-visible style is defined.** Keyboard focus falls back to the browser default outline.
 - **Lint warnings left on purpose:** `contrast-ratio` on `section-title-italic` and `blog-tag` (blush on bone, 4.38:1). The title word is 36px to 60px and passes the 3:1 large-text bar; the tag is 11px and is the real failure above.
 - **`token-like-ignored` lint warning on `motion`:** the motion values sit in a fenced yaml block in the Motion section on purpose; the spec has no motion group, so the linter notes the block and ignores it.
 - The linter's contrast check needs a solid background, so components that sit straight on the page list `{colors.neutral}` as their background even where the CSS sets none.
