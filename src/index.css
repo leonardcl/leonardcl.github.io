@@ -503,6 +503,14 @@ body::after {
     }
 }
 
+/* ── Playground tiles: media fills its 16:10 frame ── */
+.play-media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
 /* Enhanced scroll behavior */
 html {
     scroll-behavior: smooth;

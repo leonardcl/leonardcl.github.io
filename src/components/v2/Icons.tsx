@@ -73,6 +73,14 @@ export const IconSpark = ({ className = "" }: IconProps) => (
   </svg>
 );
 
+/** Playground — a lab flask, for small experiments */
+export const IconFlask = ({ className = "" }: IconProps) => (
+  <svg viewBox="0 0 24 24" className={className} {...base}>
+    <path d="M9 3h6M10 3v6.2L4.8 18.4A1.7 1.7 0 0 0 6.3 21h11.4a1.7 1.7 0 0 0 1.5-2.6L14 9.2V3" />
+    <path d="M7.3 14h9.4" />
+  </svg>
+);
+
 /** Work Experience — winding route between two points */
 export const IconRoute = ({ className = "" }: IconProps) => (
   <svg viewBox="0 0 24 24" className={className} {...base}>
