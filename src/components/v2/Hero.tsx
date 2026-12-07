@@ -81,17 +81,7 @@ const Hero = () => {
       <div ref={contentRef} className="relative max-w-site mx-auto w-full px-6 sm:px-10 pt-24 pb-16 grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-10 items-center">
         {/* ── Left: identity ── */}
         <div>
-          <p
-            className="font-mono text-xs sm:text-sm text-accent tracking-[0.25em] uppercase rise-blur"
-            style={{ animationDelay: "100ms" }}
-          >
-            {site.kicker}
-            <span className="hidden sm:inline"> · </span>
-            <br className="sm:hidden" />
-            {site.location}
-          </p>
-
-          <h1 className="mt-6 font-display font-medium text-ink leading-[0.95] tracking-tight text-[clamp(2.75rem,7.2vw,6rem)]">
+          <h1 className="font-display font-medium text-ink leading-[0.95] tracking-tight text-[clamp(2.75rem,7.2vw,6rem)]">
             <span className="block rise-blur-visible" style={{ animationDelay: "220ms" }}>
               Leonard
             </span>
