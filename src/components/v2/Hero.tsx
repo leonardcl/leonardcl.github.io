@@ -42,6 +42,8 @@ const Hero = () => {
   }, []);
 
   const handleMouseMove = (e: React.MouseEvent) => {
+    // Reduced motion: the light, the grid and the constellation stay still.
+    if (prefersReducedMotion()) return;
     const rect = sectionRef.current?.getBoundingClientRect();
     if (!rect) return;
     const fx = (e.clientX - rect.left) / rect.width;
