@@ -308,7 +308,7 @@ Colour is restrained. One ultramarine (`{colors.primary}`, Tailwind `accent`, #3
 
 **Key characteristics**
 - Warm bone canvas with grain, never pure white.
-- Serif display at weight 500, with a light (300) italic word in blush for contrast inside the same heading.
+- Serif display at weight 500. The one light (300) italic word is the middle of the name in the hero.
 - Mono lowercase for every control and every piece of metadata.
 - Square corners everywhere; the only round shapes are dots, the blog tag pill and inline code.
 - Hairline borders (`{colors.hairline}`) and whitespace do the structuring; there are no filled cards on the home page.
@@ -377,7 +377,7 @@ Blog article headings (`markdown-styles.module.css`) are Fraunces 500: h1 2.5em 
 
 ### Principles
 - Serif for names and titles, sans for reading, mono for anything a reader scans or clicks. Do not swap these roles.
-- Emphasis inside a heading is a light italic word in blush, not bold.
+- Headings carry no emphasised word. The italic middle name in the hero is the only one.
 - Mono labels are lowercase in running UI ("email me", "contact", "menu") and uppercase only when tracked wide as an eyebrow or kicker.
 - On touch screens every `input`, `select` and `textarea` is forced to 16px so iOS does not zoom on focus.
 
@@ -437,7 +437,7 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 **`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
 ### Section header
-**`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
+**`section-title`**: one plain Fraunces 500 title in sentence case ("Selected work", "Playground", "Experience"), 36px, 60px from `sm`, over a 1px hairline 16px below it (24px from `sm`), revealed by sliding up out of an `overflow: hidden` mask. No eyebrow, diamond, icon or italic word: the light italic is kept for the name in the hero. The demo pages open the same way, with their lowercase mono label ("playground · partial observability") above the title.
 
 ### Lists
 **`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale 16:10 picture with its `fig.` caption from `md` (above the text on phones). Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
@@ -530,7 +530,7 @@ Easter eggs share the system: five quick clicks on the wordmark (or the Konami c
 ## Iteration Guide
 
 1. Start from the Tailwind theme names (`bone`, `ink`, `inkmuted`, `line`, `accent`, `blush`) in code; the YAML names here are their spec-friendly aliases.
-2. New section: wrap it in `max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24`, open with `SectionHeader` (eyebrow question, title, italic word, icon) and wrap its blocks in `Reveal`.
+2. New section: wrap it in `max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24`, open with `SectionHeader` (a plain title) and wrap its blocks in `Reveal`.
 3. New list: hairline-separated rows with a mono number or date, a Fraunces title and Inter body.
 4. New animation: decide whether it must run at all, gate hover to mouse, use the shared easing, register it under the reduced-motion rule, and use `useFrameWhileVisible` for anything per-frame.
 5. Check contrast with a script before using a colour for small text.

@@ -278,14 +278,13 @@ export default function TicTacToeRL() {
       <main className="max-w-site mx-auto px-6 sm:px-10 pt-32 pb-24">
         <div className="mb-10">
           <div className="flex items-center gap-3">
-            <span className="h-1.5 w-1.5 rotate-45 bg-blush" />
-            <span className="font-mono text-[11px] uppercase tracking-[0.3em] text-inkmuted">
+            <span className="font-mono text-xs text-inkmuted">
               playground · learning from reward
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
           <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
-            Teach it to <em className="font-light text-blush">play</em>
+            Teach it to play
           </h1>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             This agent starts knowing nothing — go ahead and beat it. Then train

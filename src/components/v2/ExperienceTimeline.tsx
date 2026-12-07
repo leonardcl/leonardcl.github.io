@@ -1,6 +1,5 @@
 import { career, education, ExperienceItem } from "../../data/experience";
 import SectionHeader from "./SectionHeader";
-import { IconRoute, IconCap } from "./Icons";
 import Reveal from "./Reveal";
 
 /**
@@ -80,12 +79,12 @@ const Timeline = ({
 const ExperienceTimeline = () => (
   <>
     <section id="experience" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
-      <SectionHeader eyebrow="where has the journey taken me?" title="Work" italicTitle="Experience" icon={<IconRoute />} />
+      <SectionHeader title="Experience" />
       <Timeline items={career} tone="accent" />
     </section>
 
     <section id="education" className="max-w-site mx-auto px-6 sm:px-10 pb-16 sm:pb-24">
-      <SectionHeader eyebrow="where did i study?" title="" italicTitle="Education" icon={<IconCap />} />
+      <SectionHeader title="Education" />
       <Timeline items={education} tone="blush" />
     </section>
   </>

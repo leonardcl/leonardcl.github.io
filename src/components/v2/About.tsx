@@ -1,11 +1,10 @@
 import { about } from "../../data/site";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
-import { IconFingerprint } from "./Icons";
 
 const About = () => (
   <section id="about" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
-    <SectionHeader eyebrow="want to know more about me?" title="About" italicTitle="me" icon={<IconFingerprint />} />
+    <SectionHeader title="About" />
 
     <div className="grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-8 lg:gap-20">
       <Reveal>
