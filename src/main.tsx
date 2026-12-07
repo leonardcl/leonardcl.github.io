@@ -1,11 +1,12 @@
 import React, { Suspense, lazy } from 'react';
 import ReactDOM from 'react-dom/client';
-import { RouterProvider, createBrowserRouter } from 'react-router-dom';
+import { RouteObject, RouterProvider, createBrowserRouter } from 'react-router-dom';
 
 import App from './App.tsx';
 import NotFoundPage from './NotFoundPage.tsx';
 import RewardSignal from './components/v2/RewardSignal.tsx';
 import RouteLoading from './components/v2/RouteLoading.tsx';
+import RouteError from './components/v2/RouteError.tsx';
 import './index.css';
 
 /**
@@ -30,7 +31,12 @@ const page = (element: React.ReactNode) => (
   <Suspense fallback={<RouteLoading />}>{element}</Suspense>
 );
 
-const router = createBrowserRouter([
+// A page whose code fails to download (offline, or a deploy in between)
+// gets a plain message and a reload button, not the router's developer page.
+const withErrors = (routes: RouteObject[]) =>
+  routes.map((r) => (r.errorElement ? r : { ...r, errorElement: <RouteError /> }));
+
+const router = createBrowserRouter(withErrors([
   {
     path: "/*",
     element: <App />,
@@ -76,7 +82,7 @@ const router = createBrowserRouter([
     path: "/play-the-air",
     element: page(<PlayTheAir />),
   },
-]);
+]));
 
 const tree = (
   <React.StrictMode>

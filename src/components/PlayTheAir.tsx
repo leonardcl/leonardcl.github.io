@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
 import FooterV2 from "./v2/FooterV2";
+import { cameraError } from "./v2/cameraError";
 import PageMeta from "./v2/PageMeta";
 
 /**
@@ -475,9 +476,8 @@ export default function PlayTheAir() {
     } catch (e) {
       setStatus("");
       setError(
-        e instanceof Error && e.name === "NotAllowedError"
-          ? "Camera permission denied — the instrument needs it to see your hands."
-          : "Couldn't start. This needs a modern browser with camera access; hand tracking loads from a CDN, so an offline or heavily blocked connection will fail here."
+        cameraError(e) ??
+          "Couldn't start. Hand tracking loads from a CDN, so an offline or heavily blocked connection fails here. Check the connection and press start again."
       );
     }
   };
@@ -899,7 +899,7 @@ export default function PlayTheAir() {
                   </p>
                 )}
                 {error && (
-                  <p className="font-mono text-xs text-blush max-w-sm leading-relaxed">
+                  <p role="alert" className="font-mono text-xs text-ink max-w-sm leading-relaxed">
                     {error}
                   </p>
                 )}

@@ -1,3 +1,4 @@
+import { cameraError } from "./v2/cameraError";
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
 import FooterV2 from "./v2/FooterV2";
@@ -29,8 +30,11 @@ export default function PixelCam() {
   const opts = useRef({ pixelSize, mode, invert, digitRatio });
   opts.current = { pixelSize, mode, invert, digitRatio };
 
+  const [starting, setStarting] = useState(false);
+
   const start = async () => {
     setError(null);
+    setStarting(true);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
@@ -40,8 +44,10 @@ export default function PixelCam() {
       video.srcObject = stream;
       await video.play();
       setRunning(true);
-    } catch {
-      setError("Camera unavailable — check browser permissions.");
+    } catch (e) {
+      setError(cameraError(e) ?? "The camera didn't start. Reload the page and press start again.");
+    } finally {
+      setStarting(false);
     }
   };
 
@@ -171,14 +177,15 @@ export default function PixelCam() {
             <canvas ref={canvasRef} className="block w-full" />
             {!running && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 min-h-[380px]">
-                <p className="font-mono text-sm text-inkmuted">camera is off</p>
+                <p className="font-mono text-sm text-inkmuted" aria-live="polite">{starting ? "opening camera…" : "camera is off"}</p>
                 <button
-                  className="font-mono text-xs px-5 py-2.5 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent transition-colors"
+                  className="font-mono text-xs px-5 py-2.5 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent transition-colors disabled:opacity-50"
                   onClick={start}
+                  disabled={starting}
                 >
                   start camera ▸
                 </button>
-                {error && <p className="font-mono text-xs text-blush">{error}</p>}
+                {error && <p role="alert" className="max-w-sm px-6 font-mono text-xs text-ink leading-relaxed">{error}</p>}
               </div>
             )}
           </div>
@@ -192,7 +199,7 @@ export default function PixelCam() {
                 {running ? (
                   <button className={btn} onClick={stop}>stop camera</button>
                 ) : (
-                  <button className={btn} onClick={start}>start camera</button>
+                  <button className={btn} onClick={start} disabled={starting}>start camera</button>
                 )}
               </div>
               <div>
