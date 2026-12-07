@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Nav from './v2/Nav';
 import FooterV2 from './v2/FooterV2';
 import PageMeta from "./v2/PageMeta";
+import PageTitle from "./v2/PageTitle";
 
 interface BibleVerse {
   reference: string;
@@ -313,7 +314,7 @@ const Blessed: React.FC = () => {
   };
 
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
     fetchRandomVerse();
   }, []);
 
@@ -368,12 +369,12 @@ const Blessed: React.FC = () => {
             <span className="h-1.5 w-1.5 rotate-45 bg-blush" />
           </div>
 
-          <h1
-            className="mt-4 font-display text-5xl sm:text-7xl text-ink font-medium rise-blur"
+          <PageTitle
+            className="mt-4 font-display text-5xl sm:text-7xl text-ink font-medium"
             style={{ animationDelay: "200ms" }}
           >
             Bles<em className="font-light text-blush">sed</em>
-          </h1>
+          </PageTitle>
 
           {verse && (
             <div className="mt-14 rise-blur" style={{ animationDelay: "350ms" }}>

@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
 
 export default function GradientDescentTool() {
   // Scroll to top when component mounts
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   // Canvas & sizing — responsive: fits the wrapper's width (capped at 600),
@@ -561,9 +562,9 @@ export default function GradientDescentTool() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Gradient <em className="font-light text-blush">Descent</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Watch an optimizer find its way downhill. Function:{" "}
             <span className="font-mono text-sm text-accent">{spec.name}</span>

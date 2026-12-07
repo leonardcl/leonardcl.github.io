@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { useArrivingAt } from "./PageTitle";
 import { demos, Demo } from "../../data/playground";
 import SectionHeader from "./SectionHeader";
 import Reveal from "./Reveal";
@@ -82,8 +83,12 @@ const HandPoints = () => (
   </svg>
 );
 
-const Tile = ({ demo, n, playing, onStopped }: { demo: Demo; n: number; playing: boolean; onStopped: () => void }) => (
-  <Link
+const Tile = ({ demo, n, playing, onStopped }: { demo: Demo; n: number; playing: boolean; onStopped: () => void }) => {
+  // While the page moves to this demo, the title is the shared element that
+  // grows into the demo's H1 (PageTitle). Coming back is a plain cross-fade.
+  const morph = useArrivingAt(demo.path);
+  return (
+  <Link viewTransition
     to={demo.path}
     className="play-tile group flex h-full flex-col p-4 sm:p-5 active:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent"
   >
@@ -105,6 +110,7 @@ const Tile = ({ demo, n, playing, onStopped }: { demo: Demo; n: number; playing:
       {demo.camera && " · webcam"}
     </p>
     <h3
+      style={morph ? { viewTransitionName: "page-title" } : undefined}
       className={`mt-1.5 font-display text-ink font-medium group-hover:text-accent transition-colors duration-300 ${
         demo.big ? "text-2xl sm:text-3xl" : "text-lg sm:text-2xl"
       }`}
@@ -117,7 +123,8 @@ const Tile = ({ demo, n, playing, onStopped }: { demo: Demo; n: number; playing:
       {demo.line}
     </p>
   </Link>
-);
+  );
+};
 
 const Playground = () => {
   // Loops start on their own unless the visitor asked the OS for less motion;

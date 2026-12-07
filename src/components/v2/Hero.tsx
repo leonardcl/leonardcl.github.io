@@ -1,4 +1,5 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
+import { prefersReducedMotion } from "./useFrameWhileVisible";
 import { site } from "../../data/site";
 import SkillConstellation from "./SkillConstellation";
 
@@ -9,6 +10,36 @@ const Hero = () => {
   // constellation reads it every frame, and the spotlight is moved by
   // writing two CSS variables, so mouse movement never re-renders React.
   const pointer = useRef({ x: 0, y: 0 });
+  const contentRef = useRef<HTMLDivElement>(null);
+  const lineRef = useRef<HTMLParagraphElement>(null);
+
+  // Scrubbed with scroll, not timed: as the hero scrolls away its content
+  // eases up a little faster than the page and fades a little. One transform
+  // and one opacity per frame, rAF-throttled; the height is read on resize only.
+  useEffect(() => {
+    if (prefersReducedMotion()) return;
+    let raf = 0, h = 1;
+    const measure = () => { h = sectionRef.current?.offsetHeight || 1; };
+    const update = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / (h * 0.8)));
+      for (const el of [contentRef.current, lineRef.current]) {
+        if (!el) continue;
+        el.style.transform = p ? `translate3d(0, ${(-48 * p).toFixed(1)}px, 0)` : "";
+        el.style.opacity = p ? (1 - 0.45 * p).toFixed(3) : "";
+      }
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    measure();
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", measure);
+    };
+  }, []);
 
   const handleMouseMove = (e: React.MouseEvent) => {
     const rect = sectionRef.current?.getBoundingClientRect();
@@ -45,7 +76,7 @@ const Hero = () => {
       {/* Blue dots wake up inside a spotlight that follows the cursor */}
       <div ref={litRef} className="hero-grid-lit" />
 
-      <div className="relative max-w-site mx-auto w-full px-6 sm:px-10 pt-24 pb-16 grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-10 items-center">
+      <div ref={contentRef} className="relative max-w-site mx-auto w-full px-6 sm:px-10 pt-24 pb-16 grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-10 items-center">
         {/* ── Left: identity ── */}
         <div>
           <p
@@ -117,6 +148,7 @@ const Hero = () => {
 
       {/* Mobile: skills as a quiet static line */}
       <p
+        ref={lineRef}
         className="lg:hidden relative max-w-site mx-auto w-full px-6 sm:px-10 pb-10 font-mono text-xs text-inkmuted tracking-wide rise-blur"
         style={{ animationDelay: "850ms" }}
       >

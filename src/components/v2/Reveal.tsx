@@ -4,10 +4,12 @@ type RevealProps = {
   children: ReactNode;
   delay?: number; // ms
   className?: string;
+  /** Keep this box still and reveal its [data-part] children in turn. */
+  parts?: boolean;
 };
 
 /** Fades content up once, when it first scrolls into view. */
-const Reveal = ({ children, delay = 0, className = "" }: RevealProps) => {
+const Reveal = ({ children, delay = 0, className = "", parts = false }: RevealProps) => {
   const ref = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
 
@@ -30,8 +32,8 @@ const Reveal = ({ children, delay = 0, className = "" }: RevealProps) => {
   return (
     <div
       ref={ref}
-      className={`reveal ${visible ? "is-visible" : ""} ${className}`}
-      style={delay ? { transitionDelay: `${delay}ms` } : undefined}
+      className={`reveal ${parts ? "reveal-parts" : ""} ${visible ? "is-visible" : ""} ${className}`}
+      style={delay ? (parts ? ({ "--after": `${delay}ms` } as React.CSSProperties) : { transitionDelay: `${delay}ms` }) : undefined}
     >
       {children}
     </div>

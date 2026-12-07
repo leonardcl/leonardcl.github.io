@@ -297,7 +297,7 @@ const HandGlobe = () => {
   };
 
   return (
-    <Link
+    <Link viewTransition
       ref={rootRef}
       to="/play-the-air"
       aria-label="Play the air: a hand-tracking demo"

@@ -2,6 +2,7 @@ import { cameraError } from "./v2/cameraError";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
 
@@ -15,7 +16,7 @@ import PageMeta from "./v2/PageMeta";
 
 export default function PixelCam() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -187,9 +188,9 @@ export default function PixelCam() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Pixel <em className="font-light text-blush">camera</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Your webcam, redrawn as this site's pixels and binary digits.
             Everything runs locally in your browser — nothing is recorded,
@@ -269,7 +270,7 @@ export default function PixelCam() {
             </div>
             <div className="mt-5 pt-4 border-t border-line text-xs text-inkmuted space-y-1.5 leading-relaxed">
               <p>Bright areas stay bone (negative space); shadows become ink, midtones ultramarine — with the occasional blush bit.</p>\n              <p><b>contrast</b> mode: edges and detail render as digits, flat areas as squares — the numbers trace your features.</p>
-              <p>Want your hands to make sound instead? <Link to="/play-the-air" className="text-ink underline underline-offset-2 hover:text-accent">Play the air</Link> uses the same webcam, on your device.</p>
+              <p>Want your hands to make sound instead? <Link viewTransition to="/play-the-air" className="text-ink underline underline-offset-2 hover:text-accent">Play the air</Link> uses the same webcam, on your device.</p>
             </div>
           </div>
         </div>

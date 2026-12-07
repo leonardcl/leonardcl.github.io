@@ -25,7 +25,7 @@ const TiltCard = ({ post, index }: { post: Post; index: number }) => {
   return (
     <div className="tilt-wrap rise-blur" style={{ animationDelay: `${500 + index * 130}ms` }}>
       <div ref={ref} onMouseMove={onMove} onMouseLeave={onLeave}>
-        <Link
+        <Link viewTransition
           to={`/blog/${post.slug}`}
           className="tilt-card group block border border-line bg-bone/60 backdrop-blur-sm p-8 sm:p-10 hover:border-accent/50 hover:shadow-xl hover:shadow-accent/5"
           style={{ transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)` }}
@@ -61,7 +61,7 @@ const TiltCard = ({ post, index }: { post: Post; index: number }) => {
 function Blog() {
   // land at the top when navigating here
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   return (

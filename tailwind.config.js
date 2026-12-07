@@ -11,6 +11,12 @@ export default {
     },
     theme: {
         extend: {
+            // One easing family across the site (DESIGN.md motion.ease-out):
+            // bare transition utilities and ease-out both use it.
+            transitionTimingFunction: {
+                DEFAULT: "cubic-bezier(0.22, 1, 0.36, 1)",
+                out: "cubic-bezier(0.22, 1, 0.36, 1)",
+            },
             colors: {
                 bone: "#FAF9F5",
                 ink: "#191918",

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import { publications } from "../data/publications";
 import { projects } from "../data/projects";
@@ -153,7 +154,7 @@ const STAGES = ["tokenize", "embed & score", "retrieve top-k", "ground the answe
 
 export default function RagPipeline() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const index = useMemo(() => buildIndex(buildCorpus()), []);
@@ -216,9 +217,9 @@ export default function RagPipeline() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Watch a <em className="font-light text-blush">RAG</em> pipeline think
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Ask something and follow each stage: the query is tokenized, scored
             against a corpus, the closest passages are retrieved, and only then is

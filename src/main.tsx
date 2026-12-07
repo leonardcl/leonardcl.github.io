@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { RouteObject, RouterProvider, createBrowserRouter } from 'react-router-dom';
 
@@ -13,23 +13,12 @@ import './index.css';
  * The homepage stays eager — it's the landing page, and a flash of a loader
  * there would cost more than the bytes saved. Everything else splits out:
  * the playgrounds are self-contained, and the article route pulls in
- * highlight.js and KaTeX, which nothing else needs and which every visitor
- * was previously downloading just to read the front page.
+ * highlight.js and KaTeX, which nothing else needs. Routes load through the
+ * router's `lazy`, so a link click keeps the old page up until the new one's
+ * code is here, and the view transition cross-fades real page to real page.
  */
-const Blog = lazy(() => import('./Blog.tsx'));
-const BlogPost = lazy(() => import('./components/BlogPost.tsx'));
-const Blessed = lazy(() => import('./components/Blessed.tsx'));
-const GradientDescentTool = lazy(() => import('./components/GradientDescentTool.tsx'));
-const Boids = lazy(() => import('./components/Boids.tsx'));
-const PixelCam = lazy(() => import('./components/PixelCam.tsx'));
-const FogOfWar = lazy(() => import('./components/FogOfWar.tsx'));
-const TicTacToeRL = lazy(() => import('./components/TicTacToeRL.tsx'));
-const RagPipeline = lazy(() => import('./components/RagPipeline.tsx'));
-const PlayTheAir = lazy(() => import('./components/PlayTheAir.tsx'));
-
-const page = (element: React.ReactNode) => (
-  <Suspense fallback={<RouteLoading />}>{element}</Suspense>
-);
+const lazyPage = (load: () => Promise<{ default: React.ComponentType }>) => () =>
+  load().then((m) => ({ Component: m.default }));
 
 // A page whose code fails to download (offline, or a deploy in between)
 // gets a plain message and a reload button, not the router's developer page.
@@ -44,49 +33,49 @@ const router = createBrowserRouter(withErrors([
   },
   {
     path: "/blog",
-    element: page(<Blog />),
+    lazy: lazyPage(() => import('./Blog.tsx')),
   },
   {
     path: "/blog/:slug",
-    element: page(<BlogPost />),
+    lazy: lazyPage(() => import('./components/BlogPost.tsx')),
   },
   {
     path: "/blessed",
-    element: page(<Blessed />),
+    lazy: lazyPage(() => import('./components/Blessed.tsx')),
   },
   {
     path: "/gradient-descent",
-    element: page(<GradientDescentTool />),
+    lazy: lazyPage(() => import('./components/GradientDescentTool.tsx')),
   },
   {
     path: "/boids",
-    element: page(<Boids />),
+    lazy: lazyPage(() => import('./components/Boids.tsx')),
   },
   {
     path: "/pixel-cam",
-    element: page(<PixelCam />),
+    lazy: lazyPage(() => import('./components/PixelCam.tsx')),
   },
   {
     path: "/fog-of-war",
-    element: page(<FogOfWar />),
+    lazy: lazyPage(() => import('./components/FogOfWar.tsx')),
   },
   {
     path: "/tictactoe-rl",
-    element: page(<TicTacToeRL />),
+    lazy: lazyPage(() => import('./components/TicTacToeRL.tsx')),
   },
   {
     path: "/rag-pipeline",
-    element: page(<RagPipeline />),
+    lazy: lazyPage(() => import('./components/RagPipeline.tsx')),
   },
   {
     path: "/play-the-air",
-    element: page(<PlayTheAir />),
+    lazy: lazyPage(() => import('./components/PlayTheAir.tsx')),
   },
 ]));
 
 const tree = (
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <RouterProvider router={router} fallbackElement={<RouteLoading />} />
     {/* Mounted once, globally — listens on every page for the reward signal. */}
     <RewardSignal />
   </React.StrictMode>

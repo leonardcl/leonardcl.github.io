@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
 
@@ -298,7 +299,7 @@ const EMPTY_STAT: Stat = { steps: 0, explored: 0, done: false, won: false };
 
 export default function FogOfWar() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const reactiveCv = useRef<HTMLCanvasElement | null>(null);
@@ -417,9 +418,9 @@ export default function FogOfWar() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Breaking the <em className="font-light text-blush">fog</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Same maze, same limited vision, two very different agents. One acts
             only on what it can see this instant. The other remembers everything

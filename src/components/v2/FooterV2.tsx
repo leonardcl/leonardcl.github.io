@@ -87,7 +87,7 @@ const FooterV2 = () => (
           >
             linkedin ↗
           </a>
-          <Link
+          <Link viewTransition
             to="/blog"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
@@ -99,49 +99,49 @@ const FooterV2 = () => (
           <span className="mb-3 font-mono text-[11px] uppercase tracking-[0.3em] font-medium text-ink">
             playground
           </span>
-          <Link
+          <Link viewTransition
             to="/play-the-air"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             play the air
           </Link>
-          <Link
+          <Link viewTransition
             to="/fog-of-war"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             breaking the fog
           </Link>
-          <Link
+          <Link viewTransition
             to="/tictactoe-rl"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             teach it to play
           </Link>
-          <Link
+          <Link viewTransition
             to="/rag-pipeline"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             rag pipeline
           </Link>
-          <Link
+          <Link viewTransition
             to="/gradient-descent"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             gradient descent tool
           </Link>
-          <Link
+          <Link viewTransition
             to="/boids"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             boids swarm
           </Link>
-          <Link
+          <Link viewTransition
             to="/pixel-cam"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >
             pixel camera
           </Link>
-          <Link
+          <Link viewTransition
             to="/blessed"
             className="inline-block py-1 [@media(pointer:coarse)]:py-2 font-mono text-xs text-inkmuted hover:text-accent transition-colors w-fit"
           >

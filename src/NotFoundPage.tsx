@@ -20,7 +20,7 @@ export default function NotFoundPage() {
                     <p className="mt-6 text-inkmuted">
                         This page doesn't exist — or wandered off somewhere.
                     </p>
-                    <Link
+                    <Link viewTransition
                         to="/"
                         className="mt-8 inline-block font-mono text-xs uppercase tracking-[0.2em] px-6 py-3 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent transition-colors"
                     >

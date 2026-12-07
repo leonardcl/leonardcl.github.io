@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import { cameraError } from "./v2/cameraError";
 import PageMeta from "./v2/PageMeta";
@@ -162,7 +163,7 @@ function isExtended(pts: any[], f: number, sens: number) {
 
 export default function PlayTheAir() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -881,9 +882,9 @@ export default function PlayTheAir() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Play the <em className="font-light text-blush">air</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             Twenty-one points per hand, tracked from your webcam, wired straight
             into a synthesiser. Middle, ring and pinky play notes — extend them to

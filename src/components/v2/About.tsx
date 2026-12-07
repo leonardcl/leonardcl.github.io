@@ -38,18 +38,19 @@ const About = () => (
       </Reveal>
 
       {/* Expertise: four equal cards. Each is a column whose note grows, so the
-          chip rows of cards side by side share a top line. Hover or keyboard
-          focus: lift 2px, accent rule, icon strokes redraw once, chips underline
-          (index.css, "About: domain cards"). */}
+          chip rows of cards side by side share a top line. They arrive as a 2x2
+          diagonal (top-left, then the two beside it, then bottom-right). Hover or
+          keyboard focus: the rule turns ultramarine, the chips underline (index.css,
+          "About: domain cards"). */}
       <div className="grid sm:grid-cols-2 gap-x-10 gap-y-12">
         {about.expertise.map((domain, i) => {
           const Icon = domainIcons[i];
           const tone = i % 2 === 0 ? "text-accent" : "text-blush";
           return (
-            <Reveal key={domain.title} delay={i * 100} className="h-full">
+            <Reveal key={domain.title} delay={[0, 90, 90, 180][i]} className="h-full">
               <div className="about-card group h-full flex flex-col">
                 <div className="flex items-center gap-3">
-                  <span className={`about-icon w-8 h-8 shrink-0 ${tone}`}>
+                  <span className={`w-8 h-8 shrink-0 ${tone}`}>
                     <Icon className="w-full h-full" />
                   </span>
                   <h3 className="font-display text-xl sm:text-2xl lg:text-[22px] lg:whitespace-nowrap text-ink font-medium">

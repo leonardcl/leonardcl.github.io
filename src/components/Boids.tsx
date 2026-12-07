@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
 
@@ -16,7 +17,7 @@ type Boid = { x: number; y: number; vx: number; vy: number; blush: boolean };
 
 export default function Boids() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -186,9 +187,9 @@ export default function Boids() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Boids <em className="font-light text-blush">swarm</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             A flock with no leader. Each boid follows three local rules — cohesion,
             alignment, separation — and flocking simply <em>emerges</em>. Move your

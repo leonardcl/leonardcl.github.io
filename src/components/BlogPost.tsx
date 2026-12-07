@@ -23,7 +23,7 @@ export default function BlogPost() {
 
   useEffect(() => {
     if (!post) return;
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
     setMarkdown("");
     setFailed(false);
     fetch(post.markdown)
@@ -46,7 +46,7 @@ export default function BlogPost() {
       />
       <Nav />
       <main className="max-w-3xl mx-auto px-6 sm:px-10 pt-32 pb-24">
-        <Link
+        <Link viewTransition
           to="/blog"
           className="font-mono text-xs text-inkmuted hover:text-accent transition-colors"
         >
@@ -65,7 +65,7 @@ export default function BlogPost() {
         {failed ? (
           <p className="mt-10 text-inkmuted">
             This article couldn't be loaded.{" "}
-            <Link to="/blog" className="u-link text-ink">
+            <Link viewTransition to="/blog" className="u-link text-ink">
               Back to writing
             </Link>
             .

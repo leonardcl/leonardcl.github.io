@@ -420,7 +420,7 @@ Project pictures are real artifacts of each project (a paper or report figure pr
 ## Components
 
 ### Navigation
-**`top-nav`**: fixed bar, 56px, bone at 85% with blur and a hairline bottom border. Left: the Fraunces wordmark (`nav-wordmark`). Right from `md`: lowercase mono links at 12px in ink-muted, 28px apart; the link for the section under the middle of the screen turns ink and gets a 1px ultramarine underline that scales in from the left (`top-nav-link-active`, `aria-current="location"`). A `contact` outline button closes the row. Under the bar sits **`scroll-progress`**, a 2px ultramarine line whose `scaleX` follows page scroll.
+**`top-nav`**: fixed bar, 56px, bone at 85% with blur and a hairline bottom border. Left: the Fraunces wordmark (`nav-wordmark`). Right from `md`: lowercase mono links at 12px in ink-muted, 28px apart; the link for the section under the middle of the screen turns ink (`top-nav-link-active`, `aria-current="location"`), and one 1px ultramarine underline slides between the links as you scroll (500ms, transform only; it fades out in place where no link is active). A `contact` outline button closes the row. Under the bar sits **`scroll-progress`**, a 2px ultramarine line whose `scaleX` follows page scroll.
 
 **Phone menu**: below `md` a `menu` / `close` toggle (`menu-toggle`, hairline border, 10px by 16px padding) opens a full-width list of 14px mono rows, each 14px padded with a hairline between, dropping in with a 30ms stagger. The active row is ultramarine. Escape closes it.
 
@@ -437,10 +437,10 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 **`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
 ### About domain cards
-About splits `4fr / 8fr` from `lg`. Left: the serif lead, the bio, then three mono "now" lines (12px, an ultramarine 6px dot, an ink-muted label 72px wide, the value in ink). Right: four equal cards (Software Development, Artificial Intelligence, Robot Development, Electrical Engineering), no box. Each card is a column: a 32px line icon in ultramarine or blush (alternating) that bobs with `iconBob` (4.5s) and a Fraunces title (22px at `lg`, one line), then a 1px left rule holding the note in `body-sm` and, pinned to the bottom, a row of proof chips (mono 12px, ultramarine, hairline border, trailing →) that jump to the proof on this page (a Selected work row by its `#work-<slug>` id, the Playground, Publications or Experience), so the chip rows of cards side by side share a top line. Mouse hover or keyboard focus: the card lifts 2px, its rule turns ultramarine, the icon strokes redraw once (`iconDraw`, 700ms) and the chip labels underline. Reduced motion keeps a still state. Every chip names a fact already on the page.
+About splits `4fr / 8fr` from `lg`. Left: the serif lead, the bio, then three mono "now" lines (12px, an ultramarine 6px dot, an ink-muted label 72px wide, the value in ink). Right: four equal cards (Software Development, Artificial Intelligence, Robot Development, Electrical Engineering), no box. Each card is a column: a still 32px line icon in ultramarine or blush (alternating) and a Fraunces title (22px at `lg`, one line), then a 1px left rule holding the note in `body-sm` and, pinned to the bottom, a row of proof chips (mono 12px, ultramarine, hairline border, trailing →) that jump to the proof on this page (a Selected work row by its `#work-<slug>` id, the Playground, Publications or Experience), so the chip rows of cards side by side share a top line. The cards arrive as a 2x2 diagonal (0, 90, 90, 180ms). Mouse hover or keyboard focus only turns the rule ultramarine and underlines the chip labels; nothing lifts or loops. Every chip names a fact already on the page.
 
 ### Section header
-**`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
+**`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a still line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush). They arrive in order: the eyebrow fades up 8px (600ms), the rule draws from the left (800ms, +100ms), the title slides up out of an `overflow: hidden` mask (800ms, +120ms).
 
 ### Lists
 **`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale 16:10 picture with its `fig.` caption from `md` (above the text on phones). Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
@@ -466,7 +466,7 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 
 **`footer-levitation`**: one vertical axis, computed from the hand's tracking joints (the mouth of the cup, midway between the thumb tip and the index fingertip), carries the globe, the ring, the beam, the rising bits and the scroll lift. The ring is a blush perspective ellipse 0.7 of the globe's width at the cup's rim, midway between the globe's bottom and the thumb tip, so the thumb never reaches it: its back half sits behind the rising bits at low opacity, its front half over them, and it breathes with the globe's 4.5 s float while a fainter copy pulses outward every 2.25 s. A soft ultramarine funnel of light (a wide cone and a bright core, both fading toward their sides) runs from the palm into the globe; eight bits leave the palm inside it, one every 0.6 s, and converge on the globe's bottom, four turning into a 0 or 1 mid-flight. Pointer parallax by layer (globe and orbit 14px, hand 4px, spring-smoothed, fine pointers only): the ring and bits move sideways with the globe, so the ring stays centred under it, and up and down with the hand, so it keeps its distance from the thumb; the beam is skewed to join palm and globe. As the footer scrolls in, the globe rises out of the palm (scroll-linked) and the ring and beam fade in. All by transform and opacity, from cached offsets. Reduced motion: one still frame, the bits held along the beam, no parallax, no drag. `npm run check:ring` proves the axis (ring centre within 2 px of the globe's at four pointer positions) and the thumb clearance.
 
-**Motion elsewhere:** the hero constellation moves with the pointer by depth (big nodes more, labels follow), nodes near the cursor brighten and their edges draw in, and the dot grid drifts the other way more slowly; section titles and Selected work pictures drift a few px with scroll (`data-parallax`, `useScrollParallax`, the `translate` property). Reduced motion turns all of it off.
+**Motion elsewhere:** the page has two big motion moments, the hero and the footer; between them nothing loops or drifts on its own, and motion comes from scrolling or hovering. The hero constellation moves with the pointer by depth (big nodes more, labels follow), nodes near the cursor brighten and their edges draw in, and the dot grid drifts the other way more slowly; as the hero scrolls away its content eases up 48px and fades to 0.55, scrubbed with scroll (rAF-throttled, one transform and opacity). Reduced motion turns all of it off.
 
 ### Small system details
 **`focus-ring`**: every focusable element shows a 2px ultramarine outline 3px outside it on keyboard focus (`:focus-visible` in `index.css`); `.u-link` also takes its hover underline and colour on focus. **`text-selection`**: ultramarine background, bone text. **`scrollbar-thumb`**: 8px WebKit scrollbar, hairline-strong thumb with 4px corners, ultramarine on hover; Firefox uses `scrollbar-width: thin` with the same colours. **`divider`**: 1px hairline.
@@ -505,17 +505,18 @@ Touch handling (`index.css`): no tap highlight, `touch-action: manipulation` on 
 
 ## Motion
 
-Easing is almost always `cubic-bezier(0.22, 1, 0.36, 1)` (a soft ease-out). Springy pops use `cubic-bezier(0.34, 1.56, 0.64, 1)`.
+One easing family: `cubic-bezier(0.22, 1, 0.36, 1)` (a soft ease-out), also Tailwind's default and `ease-out` timing (`tailwind.config.js`). Springy pops (`cubic-bezier(0.34, 1.56, 0.64, 1)`) remain only in the hero constellation's node pop and the tic-tac-toe demo; the timeline dot no longer overshoots.
 
-- **Scroll reveal** (`Reveal.tsx`, `.reveal`): opacity 0 and 16px down to resting, 0.7s, once, when 12% of the element is visible. Lists stagger with `transitionDelay` (60 to 100ms per item, capped at 240 to 320ms).
+- **Scroll reveal** (`Reveal.tsx`, `.reveal`): opacity 0 and 16px down to resting, 0.7s, once, when 12% of the element is visible. Lists stagger with `transitionDelay` (60 to 100ms per item, capped at 240 to 320ms). `<Reveal parts>` keeps its box still and reveals its `[data-part]` children 80ms apart (12px rise, 600ms): Selected work rows bring in the title, the description, the meta line and the caption that way, while the picture wipes open left to right (`clip-path`, 800ms) and settles from 1.04 to 1.
+- **Route transitions**: in-site links use react-router's `viewTransition` (View Transitions API; a plain navigation where unsupported). Routes load through the router's `lazy`, so the old page stays until the new one is ready; the page cross-fades (340ms), the nav (`view-transition-name: site-nav`) holds still, and a Playground tile's title grows into the demo page's H1 (`page-title`, 480ms, `PageTitle.tsx`), which then skips its own rise.
 - **Hero entrance**: `.rise-blur` (30px rise, 6px blur, fade, 1.1s) staggered 100ms to 850ms; the name uses `.rise-blur-visible` with no fade so it counts as painted immediately.
-- **Title mask**: section titles slide up 110% inside an `overflow: hidden` mask, 1s.
+- **Title mask**: section titles slide up 110% inside an `overflow: hidden` mask, 800ms after a 120ms wait for the eyebrow.
 - **Timeline**: line scales from the top over 1.6s; dots pop in at 0.2s.
 - **Hover** (mouse only): 150ms for buttons, 300ms for title colour and shifts, 0.5s for the link underline sweep, 0.7s for thumbnail colour and scale.
-- **Ambient loops**: blobs 18s; the hero constellation runs on `useFrameWhileVisible`, so it stops off screen and costs nothing on phones where it is hidden; the muted Playground recordings play only while on screen and stop with their pause buttons.
+- **Ambient loops** (hero and footer only): blobs 18s; the footer globe, ring, beam and bits; the hero constellation runs on `useFrameWhileVisible`, so it stops off screen and costs nothing on phones where it is hidden; the muted Playground recordings play only while on screen and stop with their pause buttons.
 - **Phone menu**: rows drop 6px in 220ms with a 30ms stagger; closing is instant.
 - **Scrolling**: `scroll-behavior: smooth` on `html`; hash links scroll into view after an 80ms delay on route change.
-- **Reduced motion**: under `prefers-reduced-motion: reduce` every animation and transition is cut to 0.01ms and one iteration, smooth scroll is off and `.reveal` content is shown resolved; the JS loops read `prefersReducedMotion()` once per mount.
+- **Reduced motion**: under `prefers-reduced-motion: reduce` every animation and transition is cut to 0.01ms and one iteration, smooth scroll is off, view transitions are instant, and every staged entrance (`.reveal`, header parts, `[data-part]`, the work wipe) is shown resolved; the JS loops and the hero scrub read `prefersReducedMotion()` once per mount.
 
 ```yaml
 motion:
@@ -527,7 +528,8 @@ motion:
   duration-link-sweep: 500ms   # .u-link underline
   duration-reveal: 700ms       # .reveal, 16px rise, once, threshold 0.12
   duration-hero: 1100ms        # .rise-blur / .rise-blur-visible, 30px rise, 6-8px blur
-  duration-title-mask: 1000ms
+  duration-title-mask: 800ms         # after the eyebrow (600ms) and rule (800ms)
+  duration-route: 340ms              # page cross-fade; shared title 480ms
   duration-timeline: 1600ms
   stagger-list: 60-100ms per item, capped at 240-320ms
   ambient-loops: blob 18s (blog index, 404); demo videos only while 25% on screen

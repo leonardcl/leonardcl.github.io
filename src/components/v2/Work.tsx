@@ -9,7 +9,7 @@ const Work = () => (
 
     <div className="border-t border-line">
       {projects.map((p, i) => (
-        <Reveal key={p.title} delay={Math.min(i * 60, 240)}>
+        <Reveal key={p.title} parts>
           <a
             id={`work-${p.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`}
             href={p.link}
@@ -19,14 +19,16 @@ const Work = () => (
           >
             {/* Phones: the picture sits above the text, uncropped (all are 16:10). */}
             <figure className="md:hidden">
-              <div className="overflow-hidden border border-line">
-                <img src={p.image} alt={p.alt} loading="lazy" width={960} height={600} className="w-full aspect-[16/10] object-cover" />
+              <div className="work-frame overflow-hidden border border-line">
+                <div className="work-settle">
+                  <img src={p.image} alt={p.alt} loading="lazy" width={960} height={600} className="w-full aspect-[16/10] object-cover" />
+                </div>
               </div>
-              <figcaption className="mt-2 font-mono text-[11px] text-inkmuted">fig. {String(i + 1).padStart(2, "0")} · {p.figure}</figcaption>
+              <figcaption data-part style={{ "--part": 2 } as React.CSSProperties} className="mt-2 font-mono text-[11px] text-inkmuted">fig. {String(i + 1).padStart(2, "0")} · {p.figure}</figcaption>
             </figure>
 
             <div>
-              <div className="flex items-baseline gap-4">
+              <div data-part className="flex items-baseline gap-4">
                 <span className="shrink-0 font-mono text-xs text-inkmuted group-hover:text-accent transition-colors">
                   {String(i + 1).padStart(2, "0")}
                 </span>
@@ -37,16 +39,17 @@ const Work = () => (
                   </span>
                 </h3>
               </div>
-              <p className="mt-4 text-inkmuted leading-relaxed max-w-xl">
+              <p data-part style={{ "--part": 1 } as React.CSSProperties} className="mt-4 text-inkmuted leading-relaxed max-w-xl">
                 {p.description}
               </p>
-              <p className="mt-4 font-mono text-xs text-inkmuted tracking-wide">
+              <p data-part style={{ "--part": 2 } as React.CSSProperties} className="mt-4 font-mono text-xs text-inkmuted tracking-wide">
                 {p.year} · {p.tags.join(" · ")}
               </p>
             </div>
 
-            <figure className="hidden md:block" data-parallax="0.05">
-              <div className="overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
+            <figure className="hidden md:block">
+              <div className="work-frame overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
+                <div className="work-settle">
                 <img
                   src={p.image}
                   alt={p.alt}
@@ -55,8 +58,9 @@ const Work = () => (
                   height={600}
                   className="w-full aspect-[16/10] object-cover grayscale group-hover:grayscale-0 group-hover:scale-[1.04] transition-[filter,transform] duration-700 ease-out"
                 />
+                </div>
               </div>
-              <figcaption className="mt-2 font-mono text-[11px] text-inkmuted">fig. {String(i + 1).padStart(2, "0")} · {p.figure}</figcaption>
+              <figcaption data-part style={{ "--part": 3 } as React.CSSProperties} className="mt-2 font-mono text-[11px] text-inkmuted">fig. {String(i + 1).padStart(2, "0")} · {p.figure}</figcaption>
             </figure>
           </a>
         </Reveal>

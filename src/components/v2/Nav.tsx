@@ -1,4 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+
+// Layout effects on the client; the server prerender has no layout to read.
+const useClientLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 import { Link, useLocation } from "react-router-dom";
 import { site } from "../../data/site";
 
@@ -14,6 +17,9 @@ const Nav = () => {
   const [section, setSection] = useState<string | null>(null);
   const { pathname } = useLocation();
   const barRef = useRef<HTMLDivElement>(null);
+  const markRef = useRef<HTMLSpanElement>(null);
+  const linkRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const placed = useRef(false);
   const brandClicks = useRef<number[]>([]);
 
   // Five quick clicks on the brand mark → the reward signal (a hidden nod
@@ -70,12 +76,37 @@ const Nav = () => {
 
   const isActive = (to: string) =>
     to === "/blog" ? pathname.startsWith("/blog") : pathname === "/" && to === `/#${section}`;
+  const activeIndex = links.findIndex((l) => isActive(l.to));
+
+  // One underline that slides to the active link (transform only, so a quick
+  // scroll past two sections retargets it mid-way). Placed without sliding on
+  // the first paint; fades out where no link is active, staying in place.
+  useClientLayoutEffect(() => {
+    const mark = markRef.current;
+    if (!mark) return;
+    const place = () => {
+      const el = linkRefs.current[activeIndex];
+      if (el) mark.style.transform = `translateX(${el.offsetLeft}px) scaleX(${el.offsetWidth})`;
+      mark.style.opacity = el ? "1" : "0";
+    };
+    if (!placed.current) {
+      mark.style.transition = "none";
+      place();
+      void mark.offsetWidth; // commit the start before transitions come back
+      mark.style.transition = "";
+      placed.current = true;
+    } else place();
+    window.addEventListener("resize", place);
+    document.fonts?.ready.then(place);
+    return () => window.removeEventListener("resize", place);
+  }, [activeIndex]);
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50 bg-bone/85 backdrop-blur-md border-b border-line">
+    <header className="site-nav fixed top-0 inset-x-0 z-50 bg-bone/85 backdrop-blur-md border-b border-line">
       <nav className="max-w-site mx-auto px-6 sm:px-10 h-14 flex items-center justify-between">
         <Link
           to="/"
+          viewTransition
           className="font-display text-lg text-ink font-semibold tracking-tight"
           onClick={() => {
             setOpen(false);
@@ -86,22 +117,27 @@ const Nav = () => {
         </Link>
 
         {/* Desktop */}
-        <div className="nav-links hidden md:flex items-center gap-7">
-          {links.map((l) => {
+        <div className="nav-links relative hidden md:flex items-center gap-7">
+          {links.map((l, i) => {
             const active = isActive(l.to);
             return (
               <Link
                 key={l.label}
+                ref={(el) => (linkRefs.current[i] = el)}
                 to={l.to}
+                viewTransition
                 aria-current={active ? "location" : undefined}
-                className={`relative font-mono text-xs transition-colors after:absolute after:inset-x-0 after:-bottom-1 after:h-px after:bg-accent after:origin-left after:transition-transform after:duration-300 after:ease-out ${
-                  active ? "text-ink after:scale-x-100" : "text-inkmuted hover:text-ink after:scale-x-0"
-                }`}
+                className={`font-mono text-xs transition-colors duration-300 ${active ? "text-ink" : "text-inkmuted hover:text-ink"}`}
               >
                 {l.label}
               </Link>
             );
           })}
+          <span
+            ref={markRef}
+            aria-hidden="true"
+            className="nav-mark pointer-events-none absolute left-0 -bottom-1 h-px w-px bg-accent origin-left opacity-0"
+          />
           <a
             href={`mailto:${site.email}`}
             className="font-mono text-xs px-3 py-1.5 border border-ink text-ink hover:bg-ink hover:text-bone active:scale-[0.97] transition-[color,background-color,transform] duration-150 ease-out"
@@ -133,6 +169,7 @@ const Nav = () => {
             <Link
               key={l.label}
               to={l.to}
+              viewTransition
               onClick={() => setOpen(false)}
               aria-current={isActive(l.to) ? "location" : undefined}
               className={`menu-in font-mono text-sm py-3.5 border-b border-line/60 transition-colors ${

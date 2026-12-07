@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import Nav from "./v2/Nav";
+import PageTitle from "./v2/PageTitle";
 import FooterV2 from "./v2/FooterV2";
 import PageMeta from "./v2/PageMeta";
 
@@ -161,7 +162,7 @@ type Tally = { w: number; l: number; d: number };
 
 export default function TicTacToeRL() {
   useEffect(() => {
-    window.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0, behavior: "instant" });
   }, []);
 
   const Q = useRef<QTable>(new Map());
@@ -284,9 +285,9 @@ export default function TicTacToeRL() {
             </span>
             <span className="h-px flex-1 bg-line" />
           </div>
-          <h1 className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight rise-blur">
+          <PageTitle className="mt-4 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
             Teach it to <em className="font-light text-blush">play</em>
-          </h1>
+          </PageTitle>
           <p className="mt-4 max-w-2xl text-inkmuted leading-relaxed">
             This agent starts knowing nothing — go ahead and beat it. Then train
             it a few thousand games against itself and try again. No server, no
