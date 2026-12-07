@@ -10,7 +10,7 @@ export const site = {
   location: "South Korea",
   // The first thing every visitor reads: what he does, in facts from this page.
   tagline:
-    "Robotics software engineer at WaveAI, working on navigation and person-following for a trolley robot. My research is reinforcement learning when the agent can only see part of the world (SIGHT, ACM TIST 2026). I also run ProjekinAja, a software studio.",
+    "Robotics software engineer at WaveAI, working on navigation and person-following for a trolley robot. My research is reinforcement learning when the agent can only see part of the world (SIGHT, ACM TIST 2026).",
   email: "leonardchristopher002@gmail.com",
   github: "https://github.com/leonardcl",
   linkedin: "https://id.linkedin.com/in/leonardcl",

@@ -32,7 +32,7 @@ function App() {
     <div className="App bg-bone text-ink font-sans">
       <PageMeta
         title="Robotics & AI Engineer"
-        description="Robotics software engineer at WaveAI, reinforcement learning researcher (SIGHT, ACM TIST 2026), and founder of ProjekinAja, a software studio."
+        description="Robotics software engineer at WaveAI and reinforcement learning researcher (SIGHT, ACM TIST 2026)."
         path="/"
       />
       <Nav />
