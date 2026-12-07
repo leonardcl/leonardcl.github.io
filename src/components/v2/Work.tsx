@@ -13,7 +13,7 @@ const Work = () => (
             href={p.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="work-row group flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_260px] gap-5 md:gap-12 md:items-center py-8 md:py-10 border-b border-line first:border-t"
+            className="work-row group flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_260px] gap-5 md:gap-12 md:items-center py-8 md:py-10 border-b border-line"
           >
             {/* Phones: the picture sits above the text, uncropped (all are 16:10). */}
             <figure className="md:hidden">

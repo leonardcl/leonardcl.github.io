@@ -8,7 +8,7 @@ const PublicationsList = () => {
   return (
     <section id="publications" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
       <SectionHeader title="Publications" />
-      <div className="border-t border-line">
+      <div>
         {publications.map((pub) => {
           const showYear = pub.year !== lastYear;
           lastYear = pub.year;
