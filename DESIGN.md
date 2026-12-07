@@ -548,4 +548,3 @@ Easter eggs share the system: five quick clicks on the wordmark (or the Konami c
 - **`token-like-ignored` lint warning on `motion`:** the motion values sit in a fenced yaml block in the Motion section on purpose; the spec has no motion group, so the linter notes the block and ignores it.
 - The linter's contrast check needs a solid background, so components that sit straight on the page list `{colors.neutral}` as their background even where the CSS sets none.
 - **Menu toggle is under 44px.** Its code comment aims for a ~44px tap target, but 12px mono with a 16px line, 10px vertical padding and a 1px border comes to about 38px tall.
-- Hero cloud labels can collide while the constellation rotates, and the phone capabilities line can wrap with a leading "·" (noted on 2026-11-05, not fixed).

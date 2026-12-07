@@ -126,7 +126,16 @@ const Hero = () => {
         className="lg:hidden relative max-w-site mx-auto w-full px-6 sm:px-10 pb-10 font-mono text-xs text-inkmuted tracking-wide rise-blur"
         style={{ animationDelay: "850ms" }}
       >
-        {site.capabilities.join("  ·  ")}
+        {/* Each item keeps its separator, so a wrapped line never starts with "·". */}
+        {site.capabilities.map((c, i) => {
+          const last = i === site.capabilities.length - 1;
+          return (
+            <span key={c}>
+              <span className="whitespace-nowrap">{last ? c : `${c} ·`}</span>
+              {last ? "" : " "}
+            </span>
+          );
+        })}
       </p>
     </section>
   );

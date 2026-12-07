@@ -200,6 +200,19 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
     ? nodes
     : [...nodes].sort((p, q) => projected[q.id].z - projected[p.id].z);
 
+  // Labels are placed nearest first; a farther label that would land on one
+  // already placed fades out until the spin separates them again.
+  const covered = new Set<string>();
+  const placed: number[][] = [];
+  for (const n of [...nodes].sort((p, q) => projected[p.id].z - projected[q.id].z)) {
+    const p = projected[n.id];
+    const size = (n.big ? 13 : 11.5) * clamp(p.f, 0.82, 1.12);
+    const x0 = p.x + 10 + (n.big ? 5.5 : 4) * p.f;
+    const box = [x0 - 2, p.y + 4 - size * 0.8, x0 + n.label.length * size * 0.6 + 2, p.y + 4 + size * 0.25];
+    if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) covered.add(n.id);
+    else placed.push(box);
+  }
+
   return (
     <div
       ref={rootRef}
@@ -293,8 +306,8 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
                   fontFamily: "'JetBrains Mono', monospace",
                   fontSize: `${(node.big ? 13 : 11.5) * clamp(p.f, 0.82, 1.12)}px`,
                   fill: active ? BLUSH : related ? ACCENT : MUTED,
-                  opacity: nodeOpacity,
-                  transition: "fill 0.35s ease",
+                  opacity: covered.has(node.id) && !active && !related ? 0 : nodeOpacity,
+                  transition: "fill 0.35s ease, opacity 0.3s ease",
                 }}
               >
                 {node.label}
