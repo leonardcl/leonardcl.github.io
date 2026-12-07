@@ -154,6 +154,10 @@ const useReducedMotion = () => {
 const Work = () => {
   const ref = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
+  // The visitor can stop the two loops while reading (WCAG 2.2.2).
+  const [playing, setPlaying] = useState(true);
+  const playingRef = useRef(playing);
+  playingRef.current = playing;
   const lead = projects.slice(0, 2);
   const rest = projects.slice(2);
 
@@ -229,7 +233,7 @@ const Work = () => {
       (entries) =>
         entries.forEach(({ target, isIntersecting }) => {
           const v = target as HTMLVideoElement;
-          if (isIntersecting) v.play().catch(() => {});
+          if (isIntersecting && playingRef.current) v.play().catch(() => {});
           else v.pause();
         }),
       { threshold: 0.2 }
@@ -265,9 +269,34 @@ const Work = () => {
     };
   }, [reduced]);
 
+  // Pause or resume: resume only the loops that are on screen.
+  useEffect(() => {
+    const section = ref.current;
+    if (!section || reduced) return;
+    section.querySelectorAll("video").forEach((v) => {
+      const r = v.getBoundingClientRect();
+      const onScreen = r.bottom > 0 && r.top < window.innerHeight;
+      if (playing && onScreen) v.play().catch(() => {});
+      else v.pause();
+    });
+  }, [playing, reduced]);
+
   return (
     <section ref={ref} id="work" className="max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
       <SectionHeader eyebrow="what have i created?" title="Selected" italicTitle="Work" icon={<IconSpark />} />
+
+      {!reduced && (
+        <div className="-mt-2 mb-4 flex justify-end">
+          <button
+            type="button"
+            onClick={() => setPlaying((v) => !v)}
+            aria-pressed={!playing}
+            className="js-only u-link font-mono text-xs text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
+          >
+            {playing ? "pause videos" : "play videos"}
+          </button>
+        </div>
+      )}
 
       <div className="border-t border-line">
         {lead.map((p, i) => (

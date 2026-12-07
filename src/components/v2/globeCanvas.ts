@@ -35,7 +35,7 @@ for (let i = 0; i < N; i++) {
   LAND[i] = (MASK[k >> 3] >> (k & 7)) & 1;
 }
 
-// ── Seoul (where he works) and Surabaya (LUMINA's city), and the arc between ──
+// ── Seoul (a marker for South Korea, where he is based) and Surabaya (LUMINA's city), and the arc between ──
 type V3 = [number, number, number];
 const unit = (lat: number, lon: number): V3 => {
   const p = (lat * Math.PI) / 180, l = (lon * Math.PI) / 180;

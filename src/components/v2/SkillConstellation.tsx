@@ -240,6 +240,7 @@ const SkillConstellation = ({ pointer }: { pointer: RefObject<Pointer> }) => {
         anim.current.my = ((e.clientY - r.top) / r.height) * 500;
       }}
     >
+      <p className="sr-only">Skills: {nodes.map((n) => n.label).join(", ")}.</p>
       <svg
         viewBox="0 0 520 500"
         className="w-full h-auto overflow-visible select-none"

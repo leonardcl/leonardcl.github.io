@@ -26,7 +26,10 @@ const Hero = () => {
       for (const el of [contentRef.current, lineRef.current]) {
         if (!el) continue;
         el.style.transform = p ? `translate3d(0, ${(-48 * p).toFixed(1)}px, 0)` : "";
-        el.style.opacity = p ? (1 - 0.45 * p).toFixed(3) : "";
+        // The fade waits until the hero is half gone, so the tagline keeps
+        // 4.5:1 while it is still being read.
+        const f = Math.max(0, (p - 0.5) / 0.5);
+        el.style.opacity = f ? (1 - 0.45 * f).toFixed(3) : "";
       }
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };

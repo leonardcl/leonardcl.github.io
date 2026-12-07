@@ -48,7 +48,7 @@ const Timeline = ({ items, tone }: { items: ExperienceItem[]; tone: Tone }) => {
             <div className={`tl-body relative transition-transform duration-300 group-hover:-translate-y-0.5 ${c.tint}`}>
               <p className={`font-mono text-xs tracking-wider ${tone === "accent" ? "text-accent" : "text-inkmuted"}`}>
                 {item.dates}
-                {item.place && <span className="lg:hidden text-inkmuted"> · {item.place.name}</span>}
+                {item.place && <span className="lg:sr-only text-inkmuted"> · {item.place.name}</span>}
               </p>
               <h3 className={`tl-title mt-2 font-display text-xl sm:text-2xl text-ink font-medium leading-snug transition-colors duration-300 group-hover:text-accent ${c.title}`}>
                 {item.title}
@@ -167,10 +167,12 @@ const ExperienceTimeline = () => {
       pos.current = m;
 
       for (const it of items) {
-        // Away from the reading line an item dims, down to 0.55 by a fifth of a screen.
+        // Away from the reading line an item dims (--dim 0..1 by a fifth of a
+        // screen): its title greys and its markers fade, but body text keeps
+        // its full colour so it stays above 4.5:1 (index.css .tl-item).
         const d = y < it.top ? it.top - y : y > it.bottom ? y - it.bottom : 0;
-        const op = !lg || reduced ? "" : (1 - 0.45 * smooth(clamp01(d / (vh * 0.2)))).toFixed(3);
-        if (op !== it.op) it.el.style.opacity = it.op = op;
+        const op = !lg || reduced ? "" : smooth(clamp01(d / (vh * 0.2))).toFixed(3);
+        if (op !== it.op) it.el.style.setProperty("--dim", (it.op = op) || "0");
       }
 
       if (a !== active) {
