@@ -39,9 +39,9 @@ function App() {
       <Hero />
       <About />
       <Work />
+      <Playground />
       <ExperienceTimeline />
       <PublicationsList />
-      <Playground />
       <FooterV2 />
     </div>
   );
