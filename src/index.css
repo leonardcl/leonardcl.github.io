@@ -375,9 +375,21 @@ html:not([data-app]) .js-only {
 }
 
 /* ── Soul: hand & globe (footer) ── */
-.pixel-rise {
-    animation: pixelRise 5.5s ease-out infinite;
+/* Bits leave the palm inside the beam and converge on the globe, one every
+   0.6 s; --x0/--x1 (offsets from the axis) and --rise are set per bit, in
+   the stage's viewBox units. A constant stream, so linear. */
+.hand-globe { --beam-t: 4.8s; }
+@keyframes beamRise {
+    0% { opacity: 0; transform: translate(var(--x0), 0) scale(0.7); }
+    14% { opacity: 1; }
+    82% { opacity: 0.9; }
+    100% { opacity: 0; transform: translate(var(--x1), var(--rise)) scale(1); }
+}
+.beam-bit {
     opacity: 0;
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: beamRise var(--beam-t) linear infinite;
 }
 
 /* binary bits shimmering on the hand's surface */
@@ -400,11 +412,11 @@ html:not([data-app]) .js-only {
     54%, 100% { opacity: 1; }
 }
 .morph-square {
-    animation: morphHide 5.5s ease-out infinite;
+    animation: morphHide var(--beam-t) linear infinite;
     animation-delay: inherit;
 }
 .morph-digit {
-    animation: morphShow 5.5s ease-out infinite;
+    animation: morphShow var(--beam-t) linear infinite;
     animation-delay: inherit;
     line-height: 1;
 }
@@ -415,24 +427,46 @@ html:not([data-app]) .js-only {
 }
 .globe-float {
     animation: globeFloat 4.5s ease-in-out infinite;
-    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
+/* The ring breathes with the globe's float (same 4.5 s): brightest and
+   widest as the globe rises. Both halves scale about the ring's centre,
+   which each path sets inline (view-box units). */
 @keyframes levRing {
-    0%, 100% { transform: scaleX(0.85); opacity: 0.25; }
-    50% { transform: scaleX(1.1); opacity: 0.7; }
+    0%, 100% { transform: scale(0.96); opacity: 0.3; }
+    50% { transform: scale(1.04); opacity: 0.55; }
+}
+@keyframes levRingFront {
+    0%, 100% { transform: scale(0.96); opacity: 0.65; }
+    50% { transform: scale(1.04); opacity: 0.95; }
 }
 .lev-ring {
-    transform-origin: center;
-    transform-box: fill-box;
+    transform-box: view-box;
     animation: levRing 4.5s ease-in-out infinite;
 }
-/* Hovering the footer CTA lifts the globe higher */
-@media (hover: hover) and (pointer: fine) {
-    .footer-cta:hover .globe-float {
-        transform: translateY(-18px);
-    }
+.lev-ring-front { animation-name: levRingFront; }
+/* a fainter copy leaves the ring and fades as it widens */
+@keyframes levPulse {
+    0% { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(1.5); opacity: 0; }
 }
-
+.lev-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: levPulse 2.25s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+/* Reduced motion: one still frame, with the bits held along the beam. */
+@media (prefers-reduced-motion: reduce) {
+    .beam-bit {
+        animation: none !important;
+        opacity: 0.85;
+        transform: translate(calc(var(--x0) + (var(--x1) - var(--x0)) * var(--still)), calc(var(--rise) * var(--still)));
+    }
+    .morph-square, .morph-digit { animation: none !important; }
+    .beam-bit .morph-digit { opacity: 0; }
+    .lev-pulse { animation: none !important; }
+    .lev-ring { animation: none !important; transform: none; }
+}
 
 /* ── Soul: the reward signal (RL easter egg) ── */
 @keyframes pixelRise {

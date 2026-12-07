@@ -11,7 +11,8 @@
     "build": "tsc && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
-    "check:camera": "node scripts/check-camera-cleanup.mjs"
+    "check:camera": "node scripts/check-camera-cleanup.mjs",
+    "check:ring": "node scripts/check-ring-alignment.mjs"
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
