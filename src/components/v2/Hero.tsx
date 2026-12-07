@@ -96,7 +96,7 @@ const Hero = () => {
             <button
               type="button"
               onClick={() => setPlaying((p) => !p)}
-              className="u-link shrink-0 text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
+              className="js-only u-link shrink-0 text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
             >
               {playing ? "pause" : "play"}
             </button>

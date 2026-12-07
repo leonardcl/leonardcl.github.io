@@ -445,6 +445,7 @@ export default function PlayTheAir() {
 
   const start = async () => {
     setError(null);
+    let stream: MediaStream | null = null;
     try {
       setStatus("loading hand tracking…");
       // Fetched at runtime, never bundled — the model is far larger than
@@ -462,7 +463,7 @@ export default function PlayTheAir() {
       });
 
       setStatus("opening camera…");
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
         audio: false,
       });
@@ -474,6 +475,9 @@ export default function PlayTheAir() {
       setStatus("");
       setRunning(true);
     } catch (e) {
+      // Startup can fail after the camera opened: release it, never leave it running.
+      stream?.getTracks().forEach((t) => t.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
       setStatus("");
       setError(
         cameraError(e) ??

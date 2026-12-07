@@ -35,7 +35,7 @@ export const projects: Project[] = [
       "Point a camera at your ingredients and get a recipe. A vision-language model lists the ingredients, then it retrieves matching recipes and an LLM customises them to your dietary preferences, with their nutrition. Published in Sensors (MDPI).",
     link: "https://github.com/leonardcl/pic2plate",
     image: pic2platePipeline,
-    alt: "The Pic2Plate pipeline: a photo and a prompt go to ingredient recognition, an ingredient list, a RAG system, and the chosen recipes.",
+    alt: "The Pic2Plate pipeline: the photo goes to ingredient recognition and becomes a list of ingredients; that list and the preference prompt go to the RAG system, which returns the chosen recipes.",
     figure: "the pipeline, photo to recipe",
     tags: ["vision-language", "RAG", "recommendation"],
     year: "2024",
@@ -65,7 +65,7 @@ export const projects: Project[] = [
   {
     title: "Smart Garden IoT",
     description:
-      "Soil, temperature and light sensors switch the watering and the lights on their own. A WeMos D1 Mini (ESP8266) runs it, with a web dashboard and an Android app.",
+      "Soil moisture and temperature sensors switch the watering on their own, and the lights follow a light reading, which a potentiometer simulates on this prototype. A WeMos D1 Mini (ESP8266) runs it, with a web dashboard and an Android app.",
     link: "https://github.com/leonardcl/smart-garden",
     image: smartGardenRig,
     alt: "The Smart Garden breadboard: a WeMos D1 Mini, a temperature and humidity sensor, a traffic-light LED module and a potentiometer, wired with jumper cables.",

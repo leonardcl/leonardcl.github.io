@@ -36,8 +36,9 @@ export default function PixelCam() {
   const start = async () => {
     setError(null);
     setStarting(true);
+    let stream: MediaStream | null = null;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { width: 640, height: 480, facingMode: "user" },
         audio: false,
       });
@@ -46,6 +47,9 @@ export default function PixelCam() {
       await video.play();
       setRunning(true);
     } catch (e) {
+      // Startup can fail after the camera opened: release it, never leave it running.
+      stream?.getTracks().forEach((t) => t.stop());
+      if (videoRef.current) videoRef.current.srcObject = null;
       setError(cameraError(e) ?? "The camera didn't start. Reload the page and press start again.");
     } finally {
       setStarting(false);
@@ -62,6 +66,12 @@ export default function PixelCam() {
   };
 
   useEffect(() => stop, []); // release camera on unmount
+
+  // After a failure the start button is enabled again: put keyboard focus on it for a retry.
+  const startRef = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (error) startRef.current?.focus();
+  }, [error]);
 
   // Render loop
   useEffect(() => {
@@ -180,6 +190,7 @@ export default function PixelCam() {
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-6 text-center">
                 <p className="font-mono text-sm text-inkmuted" aria-live="polite">{starting ? "opening camera…" : "camera is off"}</p>
                 <button
+                  ref={startRef}
                   className="font-mono text-xs px-5 py-2.5 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent transition-colors disabled:opacity-50"
                   onClick={start}
                   disabled={starting}

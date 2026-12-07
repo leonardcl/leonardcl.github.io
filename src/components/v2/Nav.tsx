@@ -89,7 +89,7 @@ const Nav = () => {
         </Link>
 
         {/* Desktop */}
-        <div className="hidden md:flex items-center gap-7">
+        <div className="nav-links hidden md:flex items-center gap-7">
           {links.map((l) => {
             const active = isActive(l.to);
             return (
@@ -115,7 +115,7 @@ const Nav = () => {
 
         {/* Mobile toggle — sized to a comfortable ~44px tap target */}
         <button
-          className="md:hidden font-mono text-xs text-ink px-4 py-2.5 border border-line active:scale-[0.97] transition-transform duration-150 ease-out"
+          className="nav-toggle md:hidden font-mono text-xs text-ink px-4 py-2.5 border border-line active:scale-[0.97] transition-transform duration-150 ease-out"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
           aria-expanded={open}

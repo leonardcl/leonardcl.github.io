@@ -37,7 +37,7 @@ export const demos: Demo[] = [
     path: "/rag-pipeline",
     title: "Watch a RAG pipeline think",
     kind: "retrieval · tf-idf, no model",
-    line: "Ask a question and watch it get tokenized, scored against my own papers and projects, and answered from the passages it retrieves.",
+    line: "Ask a question and watch it get tokenized, scored against my publication titles and short summaries of my projects and roles, and answered from the entries it retrieves.",
     poster: ragPoster,
     clip: ragClip,
     big: true,

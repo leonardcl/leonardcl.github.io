@@ -136,7 +136,7 @@ const Playground = () => {
           <button
             type="button"
             onClick={() => setPlaying((p) => !p)}
-            className="u-link self-start sm:self-auto shrink-0 font-mono text-xs text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
+            className="js-only u-link self-start sm:self-auto shrink-0 font-mono text-xs text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
           >
             {playing ? "pause previews" : "play previews"}
           </button>
