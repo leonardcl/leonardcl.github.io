@@ -115,57 +115,58 @@ const RISE = 64; // px the globe starts below its place, inside the palm
 const DEPTH = { globe: 14, hand: 4 };
 
 // ── Embers ──
-// Sparks born in the palm's cup rise toward the globe like embers over a fire,
-// drifting and flickering, and fade out before they reach it. They are drawn
-// on a small canvas centred on the axis, between the hand and the globe, in
-// viewBox units; sizes and rise are in CSS px. A fixed pool: a dead ember is
+// Pixel embers born in the palm's cup swirl up toward the globe: each rises on
+// a helix round the axis (1 to 1.5 turns on the way up) through a funnel that
+// opens upward, narrow in the cup and about the globe's width at the top, and
+// fades out just below the globe's lower edge. Pixels grow as they rise (2 px
+// in the cup, 3 or 4 near the globe); the front of the swirl is larger and
+// brighter, the back smaller and dimmer; a few turn into a 0 or 1 for a
+// moment. They are drawn as crisp squares on a canvas centred on the axis,
+// between the hand and the globe, snapped to a 2 px grid; the maths is in
+// viewBox units, sizes and rise in CSS px. A fixed pool: a dead ember is
 // reborn in place, so nothing is allocated per frame.
-const EMBER_BOX = { x: AXIS_X - 40, y: GY + 16, w: 80, h: PALM_Y + 8 - (GY + 16) };
+const TOP_Y = GY + R + 2; // just below the globe's lower edge: every ember is gone by here
+const EMBER_BOX = { x: AXIS_X - 72, y: TOP_Y - 16, w: 144, h: PALM_Y + 8 - (TOP_Y - 16) };
 const EMBER_STYLE = {
   left: pct(EMBER_BOX.x, 320), top: pct(EMBER_BOX.y, 330),
   width: pct(EMBER_BOX.w, 320), height: pct(EMBER_BOX.h, 330),
+  imageRendering: "pixelated" as const,
 };
 const EMBER_TONES = [BLUSH, AMBER, ACCENT];
-const TONE_ALPHA = [1, 1, 0.7]; // a solid ultramarine core reads as soot on paper
-const FADE_Y = GY + R * 0.6; // fully faded here, just inside the globe's bottom
+const TONE_ALPHA = [1, 1, 0.7]; // a solid ultramarine square reads as soot on paper
+const GLYPH_FONT = (px: number) => `600 ${px}px "JetBrains Mono", ui-monospace, monospace`;
 type Ember = {
-  x: number; y: number; rise: number; life: number; age: number; amp: number;
-  freq: number; phase: number; wx: number; wv: number; size: number; tone: number; flick: number;
+  y: number; rise: number; life: number; age: number; // rises from y (viewBox units) over life (s)
+  a0: number; turns: number; r0: number; rTop: number; // helix: start angle, turns, radius in the cup and at the top
+  jf: number; phase: number; wx: number; wv: number; // jitter, so it is not a perfect spring
+  big: number; tone: number; flick: number;
+  glyph: string; g0: number; // "0" or "1" (or none), shown from g0 of its life for 0.18 of it
 };
 /** (Re)birth: a random point in the cup, rising 60-110 px over 2-4 s. */
 const spawn = (e: Ember, unit: number, age = 0) => {
-  e.x = AXIS_X + (Math.random() + Math.random() - 1) * 20;
   e.y = PALM_Y - 2 - Math.random() * 14;
   e.rise = (60 + Math.random() * 50) / unit;
   e.life = 2 + Math.random() * 2;
   e.age = age * e.life;
-  e.amp = 2 + Math.random() * 4;
-  e.freq = 1.2 + Math.random() * 1.6;
+  e.a0 = Math.random() * Math.PI * 2;
+  e.turns = 1 + Math.random() * 0.5;
+  e.r0 = 3 + Math.random() * 6;
+  e.rTop = R * (0.8 + Math.random() * 0.25);
+  e.jf = 2 + Math.random() * 3;
   e.phase = Math.random() * Math.PI * 2;
   e.wx = 0; e.wv = 0;
-  e.size = (1 + Math.random() * 2) / unit;
+  e.big = Math.random() * 0.5;
   const k = Math.random();
   e.tone = k < 0.45 ? 0 : k < 0.85 ? 1 : 2; // mostly blush and amber, a few ultramarine
   e.flick = 5 + Math.random() * 7;
+  e.glyph = Math.random() < 0.2 ? (Math.random() < 0.5 ? "0" : "1") : "";
+  e.g0 = 0.2 + Math.random() * 0.4;
 };
-/** A soft glow per tone: a solid core about a fifth of its width, fading out. */
-const glowSprite = (color: string) => {
-  const c = Object.assign(document.createElement("canvas"), { width: 32, height: 32 });
-  const g = c.getContext("2d")!, grad = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grad.addColorStop(0, color);
-  grad.addColorStop(0.22, color + "E6");
-  grad.addColorStop(0.4, color + "59");
-  grad.addColorStop(0.7, color + "17");
-  grad.addColorStop(1, color + "00");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 32, 32);
-  return c;
-};
-// Reduced motion: a handful of still embers along the column (dx from the
+// Reduced motion: a handful of still pixels up the funnel (dx from the
 // axis and y in viewBox units, size px, tone, alpha).
 const STILL_EMBERS = [
-  [-6, 232, 2.4, 0, 0.9], [7, 221, 1.6, 1, 0.85], [-2, 206, 2.2, 1, 0.8],
-  [9, 192, 1.4, 0, 0.6], [-10, 181, 1.8, 2, 0.5], [3, 170, 1.2, 1, 0.35],
+  [-3, 232, 2, 0, 0.9], [5, 220, 2, 1, 0.9], [-11, 206, 3, 1, 0.85],
+  [17, 192, 3, 0, 0.8], [-27, 178, 3, 2, 0.7], [38, 166, 4, 1, 0.65],
 ];
 
 /** A spring toward a target: x, v and one step. */
@@ -195,7 +196,7 @@ const HandGlobe = () => {
     drag: null as null | { x: number; last: number; v: number }, dragged: false,
     px: { x: 0, v: 0 }, py: { x: 0, v: 0 }, target: { x: 0, y: 0 },
     rise: { x: 1, v: 0 }, top: 0, side: 0, dpr: 1, unit: 1, stillDrawn: false,
-    embers: [] as Ember[], sprites: [] as HTMLCanvasElement[], ek: 1,
+    embers: [] as Ember[], ek: 1,
   });
 
   // Size the canvas to its box and the screen's pixel density; cache the
@@ -209,14 +210,14 @@ const HandGlobe = () => {
       s.side = Math.round(canvas.clientWidth * s.dpr);
       canvas.width = canvas.height = s.side;
       s.unit = canvas.clientWidth / 140; // CSS px per viewBox unit
-      ember.width = Math.round(ember.clientWidth * s.dpr);
-      ember.height = Math.round(ember.clientHeight * s.dpr);
-      s.ek = ember.width / EMBER_BOX.w; // device px per viewBox unit
+      // whole device px per CSS px, so the squares land on device pixels
+      s.ek = Math.max(1, Math.round(window.devicePixelRatio || 1));
+      ember.width = Math.round(ember.clientWidth * s.ek);
+      ember.height = Math.round(ember.clientHeight * s.ek);
       s.top = root.getBoundingClientRect().top + window.scrollY;
       s.stillDrawn = false;
     };
     measure();
-    s.sprites = EMBER_TONES.map(glowSprite);
     // Fewer on phones; born at random ages so they never start as one burst.
     s.embers = Array.from({ length: window.innerWidth < 640 ? 22 : 40 }, () => {
       const e = {} as Ember;
@@ -251,38 +252,60 @@ const HandGlobe = () => {
     };
   }, []);
 
-  // One frame of embers: clear, step each one, draw its glow additively.
+  // One frame of embers: clear, step each one, draw it as a square pixel (or
+  // a glyph) on a 2 px grid, with a faint square halo. Plain stacking: adding
+  // two half-transparent colours turns muddy brown on the paper.
   const drawEmbers = (ctx: CanvasRenderingContext2D, dt: number) => {
-    const s = m.current, k = s.ek, t = s.t;
+    const s = m.current, u = s.unit, t = s.t;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-    ctx.setTransform(k, 0, 0, k, -EMBER_BOX.x * k, -EMBER_BOX.y * k);
-    ctx.globalCompositeOperation = "lighter";
-    if (still) {
-      for (const [dx, y, size, tone, a] of STILL_EMBERS) {
-        const d = (size * 4.5) / s.unit;
-        ctx.globalAlpha = a * TONE_ALPHA[tone];
-        ctx.drawImage(s.sprites[tone], AXIS_X + dx - d / 2, y - d / 2, d, d);
+    ctx.setTransform(s.ek, 0, 0, s.ek, 0, 0); // CSS px
+    ctx.imageSmoothingEnabled = false;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const pixel = (x: number, y: number, size: number, tone: number, a: number, glyph = "") => {
+      const cx = Math.round(((x - EMBER_BOX.x) * u) / 2) * 2, cy = Math.round(((y - EMBER_BOX.y) * u) / 2) * 2;
+      const h = size >> 1;
+      ctx.fillStyle = EMBER_TONES[tone];
+      if (glyph) {
+        ctx.font = GLYPH_FONT(size + 4);
+        ctx.globalAlpha = a;
+        ctx.fillText(glyph, cx, cy);
+        return;
       }
+      ctx.globalAlpha = a * 0.16;
+      ctx.fillRect(cx - h - 1, cy - h - 1, size + 2, size + 2);
+      ctx.globalAlpha = a;
+      ctx.fillRect(cx - h, cy - h, size, size);
+    };
+    if (still) {
+      for (const [dx, y, size, tone, a] of STILL_EMBERS) pixel(AXIS_X + dx, y, size, tone, a * TONE_ALPHA[tone]);
       return;
     }
     for (const e of s.embers) {
       e.age += dt;
-      if (e.age >= e.life) spawn(e, s.unit);
-      // a little random wander on top of the sine drift, held near the axis
-      e.wv += ((Math.random() - 0.5) * 40 - e.wv * 1.5) * dt;
-      e.wx = Math.max(-8, Math.min(8, e.wx + e.wv * dt));
+      if (e.age >= e.life) spawn(e, u);
+      e.wv += ((Math.random() - 0.5) * 24 - e.wv * 1.5) * dt;
+      e.wx = Math.max(-3, Math.min(3, e.wx + e.wv * dt));
       const p = e.age / e.life;
-      const y = e.y - e.rise * p * (0.75 + 0.25 * p); // lingers over the coals, then lifts
-      const x = e.x + e.amp * Math.sin(e.freq * e.age + e.phase) * (0.3 + p) + e.wx;
-      const near = Math.min(1, Math.max(0, (y - FADE_Y) / 28));
-      const flicker = 0.62 + 0.38 * (0.6 * Math.sin(e.flick * t + e.phase) + 0.4 * Math.sin(2.3 * e.flick * t + 2 * e.phase));
-      // in quickly, then cooling all the way up; gone before the globe
-      const a = Math.min(1, p / 0.08) * Math.min((1 - p) ** 0.6, near) * flicker * TONE_ALPHA[e.tone];
+      const rise = e.y - e.rise * p * (0.75 + 0.25 * p); // lingers over the coals, then lifts
+      // The funnel by height: narrow in the cup, opening to the globe's width.
+      const q = Math.min(1, Math.max(0, (e.y - rise) / (e.y - TOP_Y)));
+      const r = (e.r0 + (e.rTop - e.r0) * q ** 1.3) * (1 + 0.12 * Math.sin(e.jf * e.age + e.phase));
+      const ang = e.a0 + e.turns * Math.PI * 2 * p;
+      const depth = Math.sin(ang); // 1 in front, -1 behind
+      const x = AXIS_X + r * Math.cos(ang) + e.wx;
+      const y = rise + r * depth * 0.15; // seen a little from above: the front of the swirl sits lower
+      const near = Math.min(1, Math.max(0, (y - TOP_Y) / 14));
+      const flicker = 0.6 * Math.sin(e.flick * t + e.phase) + 0.4 * Math.sin(2.3 * e.flick * t + 2 * e.phase);
+      // brighter in front, flickering; solid enough to read as a pixel
+      const bright = 0.72 + 0.18 * depth + 0.1 * flicker;
+      // in quickly, out at the end of its life or just below the globe
+      const a = Math.min(1, p / 0.08, (1 - p) / 0.25, near) * bright * TONE_ALPHA[e.tone];
       if (a <= 0.01) continue;
-      const d = e.size * 4.5 * (1 - 0.35 * p); // shrinks a little as it cools
-      ctx.globalAlpha = a;
-      ctx.drawImage(s.sprites[e.tone], x - d / 2, y - d / 2, d, d);
+      // 2 px in the cup, 3 or 4 near the globe; larger in front, smaller behind
+      const size = Math.max(2, Math.min(4, Math.round(2 + q * (1.6 + e.big) + depth * 0.6 * Math.min(1, 2 * q))));
+      pixel(x, y, size, e.tone, a, e.glyph && p >= e.g0 && p < e.g0 + 0.18 ? e.glyph : "");
     }
   };
 
