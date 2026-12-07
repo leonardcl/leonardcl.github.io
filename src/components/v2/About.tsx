@@ -36,8 +36,9 @@ const About = () => (
           const Icon = domainIcons[i];
           const tone = i % 2 === 0 ? "accent" : "blush";
           return (
-            <Reveal key={domain.title} delay={i * 100}>
-              <div className={`about-card group about-card--${tone}`}>
+            <Reveal key={domain.title} delay={i * 100} className="h-full">
+              {/* A column: the note grows, so the "see" rows of two cards side by side share a top line. */}
+              <div className={`about-card group about-card--${tone} h-full flex flex-col`}>
                 <div className="flex items-center gap-3">
                   <span className={`about-icon w-8 h-8 shrink-0 ${tone === "accent" ? "text-accent" : "text-blush"}`}>
                     <Icon className="w-full h-full" />
@@ -53,14 +54,14 @@ const About = () => (
                   </h3>
                 </div>
                 <div
-                  className={`mt-3 pl-[18px] border-l border-line transition-colors duration-300 ${
+                  className={`mt-3 pl-[18px] flex-1 flex flex-col border-l border-line transition-colors duration-300 ${
                     tone === "accent"
                       ? "group-hover:border-accent group-focus-within:border-accent"
                       : "group-hover:border-blush group-focus-within:border-blush"
                   }`}
                 >
                   <p className="text-inkmuted text-[15px] leading-relaxed">{domain.note}</p>
-                  <p className="mt-2 font-mono text-[12px] text-inkmuted flex flex-wrap items-baseline gap-x-2">
+                  <p className="mt-auto pt-2 font-mono text-[12px] text-inkmuted flex flex-wrap items-baseline gap-x-2">
                     <span>see</span>
                     {domain.proofs.map((proof, j) => (
                       <span key={proof.href + proof.label} className="inline-flex items-baseline gap-x-2">

@@ -26,7 +26,8 @@ export const site = {
   ],
 };
 
-// ── About: his short bio, then the four domains, each with proof on this page. ──
+// ── About: his short bio, then the four domains (his old notes), each with
+//    one "see" line of at most two short links to the proof on this page. ──
 export type Proof = { label: string; href: string };
 export type Domain = { title: string; note: string; proofs: Proof[] };
 
@@ -38,33 +39,33 @@ export const about: { bio: string[]; expertise: Domain[] } = {
   expertise: [
     {
       title: "Software Development",
-      note: "Python, C/C++, JavaScript & TypeScript — functional and OOP, from research code to the products my studio ships and the demos you can try on this page.",
+      note: "Python, C/C++, JavaScript & TypeScript — functional and OOP, from research code to products.",
       proofs: [
         { label: "LUMINA", href: "#work-lumina" },
-        { label: "the playground", href: "#playground" },
+        { label: "playground", href: "#playground" },
       ],
     },
     {
       title: "Artificial Intelligence",
-      note: "Computer vision, reinforcement learning, LLMs and RAG — and a benchmark of reinforcement learning for stock trading.",
+      note: "Computer vision, reinforcement learning, LLMs, RAG, and finance applications.",
       proofs: [
-        { label: "SIGHT, ACM TIST 2026", href: "#publications" },
+        { label: "SIGHT", href: "#publications" },
         { label: "SKYRAG", href: "#work-skyrag" },
       ],
     },
     {
       title: "Robot Development",
-      note: "UR3, ROS2, Gazebo, OpenAI Gym — and navigation and person-following for WaveAI's trolley robot, tuned on the real hardware.",
+      note: "UR3, ROS2, Gazebo, OpenAI Gym — from simulation to a real trolley robot.",
       proofs: [
         { label: "WaveAI", href: "#experience" },
-        { label: "Batara's Magician arm", href: "#work-batara" },
+        { label: "Batara", href: "#work-batara" },
       ],
     },
     {
       title: "Electrical Engineering",
-      note: "Embedded software, IoT, industrial automation, and PLC — including the trolley's ESP32 control board, designed in KiCad.",
+      note: "Embedded software, IoT, industrial automation, and PLC.",
       proofs: [
-        { label: "the trolley board", href: "#experience" },
+        { label: "PCB", href: "#experience" },
         { label: "Smart Garden", href: "#work-smart-garden-iot" },
       ],
     },
