@@ -1,15 +1,38 @@
 import { Link } from "react-router-dom";
 import { site } from "../../data/site";
 import Reveal from "./Reveal";
+import { IconPlane } from "./Icons";
+import HandGlobe from "./HandGlobe";
 
 const FooterV2 = () => (
-  <footer id="contact" className="border-t border-line mt-12">
+  <footer id="contact" className="relative border-t border-line mt-12 overflow-hidden">
+    {/* Quiet ambient colour in the corner */}
+    <div className="blob w-[360px] h-[360px] -bottom-40 -right-24 text-accent/10" />
+
     <div className="relative max-w-site mx-auto px-6 sm:px-10 py-16 sm:py-24">
       <Reveal>
-        <h2 className="font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">Contact</h2>
+        <div className="footer-cta grid lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-10 items-center">
+          <div>
+            <div className="flex items-center gap-3">
+              <p className="font-mono text-[11px] uppercase tracking-[0.25em] text-accent">shall we talk?</p>
+              <span className="section-icon text-ink w-6 h-6">
+                <IconPlane />
+              </span>
+            </div>
+            <h2 className="mt-6 font-display text-4xl sm:text-6xl text-ink font-medium leading-tight">
+              Let's build
+              <br />
+              <span className="italic font-light text-blush">something.</span>
+            </h2>
+          </div>
+          {/* On a phone the globe sits under the heading, a little smaller. */}
+          <div className="mx-auto w-full max-w-[300px] lg:max-w-none">
+            <HandGlobe />
+          </div>
+        </div>
         <a
           href={`mailto:${site.email}`}
-          className="mt-6 inline-block u-link font-mono text-sm sm:text-base text-ink"
+          className="mt-8 inline-block u-link font-mono text-sm sm:text-base text-ink"
         >
           {site.email}
         </a>

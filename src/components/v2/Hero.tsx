@@ -1,24 +1,54 @@
-import { useState } from "react";
-import { Link } from "react-router-dom";
+import { useRef } from "react";
 import { site } from "../../data/site";
-import { demos } from "../../data/playground";
-import { Clip } from "./Playground";
-import { useStopOnReducedMotion } from "./useFrameWhileVisible";
-
-// Breaking the fog: the demo built on the SIGHT research, recorded live.
-const fog = demos[0];
+import SkillConstellation from "./SkillConstellation";
 
 const Hero = () => {
-  // The loop starts on its own unless the visitor asked the OS for less
-  // motion; the pause button below turns it off either way.
-  const [playing, setPlaying] = useState(true);
-  useStopOnReducedMotion(() => setPlaying(false));
+  const sectionRef = useRef<HTMLElement>(null);
+  const litRef = useRef<HTMLDivElement>(null);
+  // Cursor position in [-1, 1] across the hero. A ref, not state: the
+  // constellation reads it every frame, and the spotlight is moved by
+  // writing two CSS variables, so mouse movement never re-renders React.
+  const pointer = useRef({ x: 0, y: 0 });
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    const rect = sectionRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const fx = (e.clientX - rect.left) / rect.width;
+    const fy = (e.clientY - rect.top) / rect.height;
+    pointer.current = { x: (fx - 0.5) * 2, y: (fy - 0.5) * 2 };
+    litRef.current?.style.setProperty("--mx", `${fx * 100}%`);
+    litRef.current?.style.setProperty("--my", `${fy * 100}%`);
+  };
 
   return (
-    <section id="home" className="relative min-h-screen min-h-svh flex flex-col justify-center">
-      <div className="relative max-w-site mx-auto w-full px-6 sm:px-10 pt-24 pb-16 grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-12 lg:gap-14 items-center">
+    <section
+      id="home"
+      ref={sectionRef}
+      className="relative min-h-screen min-h-svh flex flex-col justify-center overflow-hidden"
+      onMouseMove={handleMouseMove}
+    >
+      {/* Ambient drifting color */}
+      <div
+        className="blob w-[480px] h-[480px] -top-24 -right-24 text-accent/10"
+        style={{ animationDelay: "0s" }}
+      />
+      <div
+        className="blob w-[380px] h-[380px] bottom-10 -left-32 text-blush/10"
+        style={{ animationDelay: "-9s" }}
+      />
+
+      {/* Engineering dot grid — faint blueprint paper */}
+      <div className="hero-grid" />
+      {/* Blue dots wake up inside a spotlight that follows the cursor */}
+      <div ref={litRef} className="hero-grid-lit" />
+
+      <div className="relative max-w-site mx-auto w-full px-6 sm:px-10 pt-24 pb-16 grid lg:grid-cols-[minmax(0,6fr)_minmax(0,6fr)] gap-10 items-center">
+        {/* ── Left: identity ── */}
         <div>
-          <p className="font-mono text-xs sm:text-sm text-accent rise-blur" style={{ animationDelay: "100ms" }}>
+          <p
+            className="font-mono text-xs sm:text-sm text-accent tracking-[0.25em] uppercase rise-blur"
+            style={{ animationDelay: "100ms" }}
+          >
             {site.kicker}
             <span className="hidden sm:inline"> · </span>
             <br className="sm:hidden" />
@@ -29,7 +59,10 @@ const Hero = () => {
             <span className="block rise-blur-visible" style={{ animationDelay: "220ms" }}>
               Leonard
             </span>
-            <span className="block italic font-light rise-blur-visible" style={{ animationDelay: "340ms" }}>
+            <span
+              className="block italic font-light rise-blur-visible"
+              style={{ animationDelay: "340ms" }}
+            >
               Christopher
             </span>
             <span className="block rise-blur-visible" style={{ animationDelay: "460ms" }}>
@@ -44,65 +77,57 @@ const Hero = () => {
             {site.tagline}
           </p>
 
-          <div className="mt-10 flex items-center gap-6 rise-blur" style={{ animationDelay: "600ms" }}>
+          <div
+            className="mt-12 flex items-center gap-6 rise-blur"
+            style={{ animationDelay: "720ms" }}
+          >
             <a
               href={`mailto:${site.email}`}
               className="font-mono text-sm px-5 py-3 border border-ink bg-ink text-bone hover:bg-accent hover:border-accent active:scale-[0.97] transition-[color,background-color,border-color,transform] duration-150 ease-out"
             >
               email me
             </a>
-            <a href={site.github} target="_blank" rel="noopener noreferrer" className="u-link font-mono text-sm text-ink">
+            <a
+              href={site.github}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="u-link font-mono text-sm text-ink"
+            >
               github
             </a>
-            <a href={site.linkedin} target="_blank" rel="noopener noreferrer" className="u-link font-mono text-sm text-ink">
+            <a
+              href={site.linkedin}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="u-link font-mono text-sm text-ink"
+            >
               linkedin
             </a>
           </div>
-
-          {/* Phones: skills as a quiet line. Each item keeps its separator, so a
-              wrapped line never starts with "·". */}
-          <p className="lg:hidden mt-10 font-mono text-xs text-inkmuted tracking-wide rise-blur" style={{ animationDelay: "700ms" }}>
-            {site.capabilities.map((c, i) => {
-              const last = i === site.capabilities.length - 1;
-              return (
-                <span key={c}>
-                  <span className="whitespace-nowrap">{last ? c : `${c} ·`}</span>
-                  {last ? "" : " "}
-                </span>
-              );
-            })}
-          </p>
         </div>
 
-        {/* One real thing: a recording of the live Breaking the fog demo. */}
-        <figure className="rise-blur" style={{ animationDelay: "800ms" }}>
-          <Link
-            to={fog.path}
-            aria-label={`${fog.title}: open the demo`}
-            className="group block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-          >
-            <div className="aspect-[16/10] overflow-hidden border border-line group-hover:border-accent/40 transition-colors duration-500">
-              <Clip demo={fog} playing={playing} onStopped={() => setPlaying(false)} />
-            </div>
-          </Link>
-          <figcaption className="mt-3 flex items-baseline justify-between gap-4 font-mono text-[11px] text-inkmuted">
-            <span>
-              fig. 00 ·{" "}
-              <Link to={fog.path} className="text-ink hover:text-accent transition-colors">
-                {fog.title.toLowerCase()}
-              </Link>
-              , two agents in one foggy maze, recorded from the live demo
-            </span>
-            <button
-              type="button"
-              onClick={() => setPlaying((p) => !p)}
-              className="js-only u-link shrink-0 text-inkmuted hover:text-ink [@media(pointer:coarse)]:py-2"
-            >
-              {playing ? "pause" : "play"}
-            </button>
-          </figcaption>
-        </figure>
+        {/* ── Right: the skill constellation ── */}
+        <div className="hidden lg:block rise-blur" style={{ animationDelay: "800ms" }}>
+          <SkillConstellation pointer={pointer} />
+        </div>
       </div>
+
+      {/* Mobile: skills as a quiet static line */}
+      <p
+        className="lg:hidden relative max-w-site mx-auto w-full px-6 sm:px-10 pb-10 font-mono text-xs text-inkmuted tracking-wide rise-blur"
+        style={{ animationDelay: "850ms" }}
+      >
+        {/* Each item keeps its separator, so a wrapped line never starts with "·". */}
+        {site.capabilities.map((c, i) => {
+          const last = i === site.capabilities.length - 1;
+          return (
+            <span key={c}>
+              <span className="whitespace-nowrap">{last ? c : `${c} ·`}</span>
+              {last ? "" : " "}
+            </span>
+          );
+        })}
+      </p>
     </section>
   );
 };

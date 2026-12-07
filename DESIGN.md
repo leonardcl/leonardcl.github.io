@@ -89,6 +89,7 @@ typography:
     fontSize: 14px
     fontWeight: 400
     lineHeight: 20px
+    letterSpacing: 0.25em
   label-eyebrow:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: 11px
@@ -299,7 +300,7 @@ The visual system of leonardcl.com, written from the repo's `tailwind.config.js`
 
 ## Overview
 
-leonardcl.com is a one-page portfolio plus a blog and eight small playground pages. It reads like a quiet engineering notebook printed on warm paper: a bone background (`{colors.neutral}`, Tailwind `bone`, #FAF9F5) with a 3.5% fractal-noise grain fixed over the whole viewport, and near-black ink text (`{colors.ink}`, #191918). The hero's picture is a real recording of one of his demos, not decoration.
+leonardcl.com is a one-page portfolio plus a blog and eight small playground pages. It reads like a quiet engineering notebook printed on warm paper: a bone background (`{colors.neutral}`, Tailwind `bone`, #FAF9F5) with a 3.5% fractal-noise grain fixed over the whole viewport, near-black ink text (`{colors.ink}`, #191918), and a faint dot grid behind the hero that lights up in the accent colour under the cursor.
 
 The voice is set by three type families with fixed jobs. **Fraunces**, a soft optical-size serif, carries every name, title and lead paragraph, often with one word in light italic. **Inter** carries running text. **JetBrains Mono** carries everything that behaves like metadata or a control: nav links, buttons, dates, tags, eyebrows, numbers. Lowercase mono labels ("email me", "github", "menu") are part of the personality.
 
@@ -334,10 +335,10 @@ The Tailwind theme (`tailwind.config.js`, `theme.extend.colors`) defines seven c
 ### Lines
 - **Hairline** (`{colors.hairline}`, Tailwind `line`, #E6E4DC): every border and divider: nav bottom edge, section rules, work and publication row separators, thumbnails, blog card border, article image and `pre` borders, `hr`.
 - **Hairline Strong** (`{colors.hairline-strong}`, #C9C7BD): the resting 1px underline of `.u-link`, the scrollbar thumb and the Firefox scrollbar colour.
-- **Graph Line** (`{colors.graph-line}`, #D9D7CD): was the edge colour of the hero skill constellation, which is gone; unused now (see Known Gaps).
+- **Graph Line** (`{colors.graph-line}`, #D9D7CD): edges of the hero skill constellation (`SkillConstellation.tsx`).
 
 ### Decorative tints
-These live in component code, not in the theme, and are listed so nobody re-invents them: blobs are `accent/10` and `blush/10` radial pools; the work-row hover wash is ultramarine at 4%; nothing else on the home page is tinted.
+These live in component code, not in the theme, and are listed so nobody re-invents them: blobs are `accent/10` and `blush/10` radial pools; hero dots are ink at 8% and 4%, lit dots ultramarine at 55% and 25%; the work-row hover wash is ultramarine at 4%.
 
 ## Typography
 
@@ -366,7 +367,7 @@ Fallbacks are Tailwind's default serif, sans and mono stacks.
 | `{typography.body-md}` | Inter | 16px | 400 | 1.625 | 0 | Default body, project descriptions |
 | `{typography.body-sm}` | Inter | 15px | 400 | 1.625 | 0 | About notes, timeline bullet points |
 | `{typography.label-button}` | JetBrains Mono | 14px | 400 | 20px | 0 | Hero buttons and text links |
-| `{typography.label-kicker}` | JetBrains Mono | 12px, 14px from `sm` | 400 | 20px | 0, lowercase | Hero kicker, ultramarine |
+| `{typography.label-kicker}` | JetBrains Mono | 12px, 14px from `sm` | 400 | 20px | 0.25em, uppercase | Hero kicker, ultramarine |
 | `{typography.label-md}` | JetBrains Mono | 12px | 400 | 16px | 0 to 0.025em | Nav links, dates, tags, row numbers, footer links |
 | `{typography.label-eyebrow}` | JetBrains Mono | 11px | 400 | 16px | 0.3em, uppercase | Section eyebrows, blog tag (0.2em) |
 | `{typography.label-micro}` | JetBrains Mono | 10px | 400 | 16px | 0.2em, uppercase | Reward-signal caption |
@@ -396,12 +397,12 @@ The home page is flat. Depth comes from three quiet layers instead of shadows:
 | Layer | Treatment | Where |
 |---|---|---|
 | Paper grain | Fixed SVG fractal noise at 3.5% opacity, `z-index: 9999`, `pointer-events: none` | Whole viewport, every page |
-| Colour pools | `.blob` radial gradients in `accent/10` or `blush/10`, drifting on an 18s loop | Blog index and 404 page only; the home page has none |
+| Colour pools | `.blob` radial gradients in `accent/10` or `blush/10`, drifting on an 18s loop | Hero corners, footer corner, blog index |
 | Frosted bar | `bg-bone/85` plus `backdrop-blur-md` and a hairline bottom border | Fixed nav |
 | Hairlines | 1px `{colors.hairline}` | All structure |
 | Tilt lift | `perspective: 900px`, inner content `translateZ(28px)` on hover, `shadow-xl` tinted `accent/5`, border to `accent/50` | Blog post cards only, mouse only |
 
-The hero has no background decoration: no dot grid, spotlight or colour pools.
+The hero adds a faint 26px dot grid (ink at 8%) masked to fade at the edges, and a second grid of ultramarine dots visible only inside a 240px spotlight that follows the cursor through two CSS variables (`--mx`, `--my`).
 
 ## Shapes
 
@@ -433,7 +434,7 @@ Project pictures are real artifacts of each project (a paper or report figure pr
 Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on hover. On touch they get 8px vertical padding (`[@media(pointer:coarse)]:py-2`) for a bigger target.
 
 ### Hero
-**`hero-kicker`** (role and location, lowercase mono, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. **`hero-figure`**: the Breaking the fog recording (`src/assets/playground/fog.mp4`, the first Playground demo) in a 16:10 hairline frame that links to the demo, with a mono `fig. 00 ·` caption and a `pause` / `play` text button; it plays only while on screen and starts paused under reduced motion. From `lg` it fills the right half; below `lg` it follows the text, and a static mono line of capabilities sits under the buttons.
+**`hero-kicker`** (role and location, mono, uppercase, 0.25em tracking, ultramarine) → **`hero-name`** (three Fraunces lines; "Christopher" in light italic) → **`hero-tagline`** (Inter 18 to 20px, ink-muted, max 36rem) → the button row. From `lg` the right half holds the interactive skill constellation; below `lg` it is replaced by one static mono line of capabilities.
 
 ### Section header
 **`section-title`**: one plain Fraunces 500 title in sentence case ("Selected work", "Playground", "Experience"), 36px, 60px from `sm`, over a 1px hairline 16px below it (24px from `sm`), revealed by sliding up out of an `overflow: hidden` mask. No eyebrow, diamond, icon or italic word: the light italic is kept for the name in the hero. The demo pages open the same way, with their lowercase mono label ("playground · partial observability") above the title.
@@ -486,10 +487,10 @@ Media is real: three tiles are recordings of the live demos (`src/assets/playgro
 
 | Breakpoint (Tailwind default) | Width | Changes |
 |---|---|---|
-| base | under 640px | 24px gutters; 64px section padding; hero kicker breaks onto two lines; work thumbnail full width above the text; demo recording under the hero text, skills as a static mono line; one-column everything |
+| base | under 640px | 24px gutters; 64px section padding; hero kicker breaks onto two lines; work thumbnail full width above the text; skills shown as a static mono line; one-column everything |
 | `sm` | 640px | 40px gutters; 96px section padding; larger titles; publications get the 150px year column; footer links 3-up |
 | `md` | 768px | Desktop nav replaces the menu toggle; work rows switch to text plus 260px greyscale thumbnail |
-| `lg` | 1024px | Hero splits 6/6 with the demo recording on the right; About splits 5/7; footer link columns stay 3-up |
+| `lg` | 1024px | Hero splits 6/6 and shows the skill constellation; About splits 5/7; footer link columns stay 3-up |
 
 Touch handling (`index.css`): no tap highlight, `touch-action: manipulation` on links and controls (no double-tap delay), no font inflation, 16px form fields on coarse pointers, range sliders padded to a 27px touch height while the drawn track stays 3px.
 
@@ -502,7 +503,7 @@ Easing is almost always `cubic-bezier(0.22, 1, 0.36, 1)` (a soft ease-out). Spri
 - **Title mask**: section titles slide up 110% inside an `overflow: hidden` mask, 1s.
 - **Timeline**: line scales from the top over 1.6s; dots pop in at 0.2s.
 - **Hover** (mouse only): 150ms for buttons, 300ms for title colour and shifts, 0.5s for the link underline sweep, 0.7s for thumbnail colour and scale.
-- **Ambient loops**: blobs 18s (blog index and 404 only), and the muted demo recordings, which play only while on screen and stop with their pause buttons. No home-page animation runs a frame loop any more; the demo recordings are `<video>` elements that play only while 25% on screen.
+- **Ambient loops**: blobs 18s; the hero constellation runs on `useFrameWhileVisible`, so it stops off screen and costs nothing on phones where it is hidden; the muted Playground recordings play only while on screen and stop with their pause buttons.
 - **Phone menu**: rows drop 6px in 220ms with a 30ms stagger; closing is instant.
 - **Scrolling**: `scroll-behavior: smooth` on `html`; hash links scroll into view after an 80ms delay on route change.
 - **Reduced motion**: under `prefers-reduced-motion: reduce` every animation and transition is cut to 0.01ms and one iteration, smooth scroll is off and `.reveal` content is shown resolved; the JS loops read `prefersReducedMotion()` once per mount.
@@ -545,4 +546,3 @@ Easter eggs share the system: five quick clicks on the wordmark (or the Konami c
 - **`token-like-ignored` lint warning on `motion`:** the motion values sit in a fenced yaml block in the Motion section on purpose; the spec has no motion group, so the linter notes the block and ignores it.
 - The linter's contrast check needs a solid background, so components that sit straight on the page list `{colors.neutral}` as their background even where the CSS sets none.
 - **Menu toggle is under 44px.** Its code comment aims for a ~44px tap target, but 12px mono with a 16px line, 10px vertical padding and a 1px border comes to about 38px tall.
-- **`graph-line` (#D9D7CD) is unused** since the hero skill constellation was removed (2026-12-07). Kept in the YAML until the theme is next tidied.
