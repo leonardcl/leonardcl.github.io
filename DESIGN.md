@@ -415,7 +415,7 @@ The hero adds a faint 26px dot grid (ink at 8%) masked to fade at the edges, and
 
 Other recurring shapes: the **diamond**, a 6px square rotated 45 degrees in blush, marks every section eyebrow and the blog article header (a 10px version pulses on the route loader); the **↗ arrow** marks external links; line icons are 24×24, stroke 1.6, round caps and joins, `currentColor` (`Icons.tsx`), and bob gently on a 4.5s loop beside section titles.
 
-Project thumbnails are photos cropped `object-cover` at 160px tall (176px on phones), shown in greyscale on desktop and turning to colour with a 1.04 scale on hover.
+Project pictures are real artifacts of each project (a paper or report figure printed onto the bone paper with a multiply blend, a screenshot, a photo), exported at 16:10 (960×600 WebP in `src/assets/work/`) and shown uncropped at 16:10, in greyscale on desktop and turning to colour with a 1.04 scale on hover. Each carries a mono `fig. 01 · <source>` caption, as the Playground tiles do. Never an AI-generated picture.
 
 ## Components
 
@@ -440,7 +440,7 @@ Plain footer and metadata links are mono 12px ink-muted and turn ultramarine on 
 **`section-eyebrow`** row: blush diamond (`section-diamond`), a lowercase personal question in uppercase-tracked mono ("what have i created?"), a hairline rule filling the row, and a line icon. Below it the **`section-title`** in Fraunces with the last word as **`section-title-italic`** (light italic blush), revealed by sliding up out of an `overflow: hidden` mask.
 
 ### Lists
-**`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale thumbnail from `md`. Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
+**`work-row`**: full-width link. Two-digit mono number, Fraunces title with a ↗ that appears on mouse hover (always visible on touch), Inter description, mono `year · tags` line (`work-meta`), and a 260px greyscale 16:10 picture with its `fig.` caption from `md` (above the text on phones). Hover: title and number turn ultramarine and shift 4px right, a 4% ultramarine wash fades in behind the row, the thumbnail regains colour.
 
 **`timeline-item`**: a 2px vertical line (gradient from the tone colour through 50% to hairline) that draws downward on first view, a 12px bone dot with a 2px tone border centred on it, a mono date in the tone colour, a Fraunces title with the organisation in Inter ink-muted, and em-dash bullet points. Career uses ultramarine (`timeline-date-career`, `timeline-dot`); education uses blush.
 
