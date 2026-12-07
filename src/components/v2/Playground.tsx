@@ -6,7 +6,7 @@ import Reveal from "./Reveal";
 import { prefersReducedMotion } from "./useFrameWhileVisible";
 
 /** A recorded loop that plays only while on screen and while previews are on. */
-const Clip = ({ demo, playing }: { demo: Demo; playing: boolean }) => {
+export const Clip = ({ demo, playing }: { demo: Demo; playing: boolean }) => {
   const ref = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
 
